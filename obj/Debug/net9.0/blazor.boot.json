@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "blazor_dotnet",
   "resources": {
-    "hash": "sha256-vuAeHy77I0bfXFm1uLQXnaNVtwrBO+tc6VBWJhjtH1U=",
+    "hash": "sha256-KfA/aebB1844UFqOILhZA29+Z99p73phytBlx6FH6ZM=",
     "fingerprinting": {
       "Microsoft.AspNetCore.Authorization.z6jo10m0rd.wasm": "Microsoft.AspNetCore.Authorization.wasm",
       "Microsoft.AspNetCore.Components.65wbz7t8mt.wasm": "Microsoft.AspNetCore.Components.wasm",
@@ -201,8 +201,8 @@
       "icudt_CJK.tjcz0u77k5.dat": "icudt_CJK.dat",
       "icudt_EFIGS.tptq2av103.dat": "icudt_EFIGS.dat",
       "icudt_no_CJK.lfu7j35m59.dat": "icudt_no_CJK.dat",
-      "blazor_dotnet.56la7x1krv.wasm": "blazor_dotnet.wasm",
-      "blazor_dotnet.s5eqa2qzxq.pdb": "blazor_dotnet.pdb"
+      "blazor_dotnet.en6r3385lm.wasm": "blazor_dotnet.wasm",
+      "blazor_dotnet.lm4yya6g8z.pdb": "blazor_dotnet.pdb"
     },
     "jsModuleNative": {
       "dotnet.native.9ih887ebfz.js": "sha256-oS7IRiQoVt9ThQ7Y2UM3XoeY0JqPD02cg9IvRdufn2w="
@@ -412,10 +412,10 @@
       "WindowsBase.vy2l5u79y6.wasm": "sha256-ufB9Mo5joMyUs3DzXWWBFFIZNEVrt6h9N5stYB6Oln4=",
       "mscorlib.xd6mv31d55.wasm": "sha256-1YSLR2eZt3ceALFV//vZUF2AloxVil3VlrW1zZYPSEI=",
       "netstandard.kaml52uspo.wasm": "sha256-HLEwBpLfzKw2/zGSVzHzFJxznCkt/WIjahrziiMrOpA=",
-      "blazor_dotnet.56la7x1krv.wasm": "sha256-rSQtGCmNODo3E6nAVCZdeXcea3K8D404aBFjE+5KMdw="
+      "blazor_dotnet.en6r3385lm.wasm": "sha256-aulsF263VEk8hd/+qdHrh2N6PYRTciZyc4sLKi49FP0="
     },
     "pdb": {
-      "blazor_dotnet.s5eqa2qzxq.pdb": "sha256-0EOk4FkWzQXh+wrK1gMX8Q0qHqaGkXp4J9xHSlKjQVk="
+      "blazor_dotnet.lm4yya6g8z.pdb": "sha256-7XW8Hk+nUAIYbOdQ9LNsYl5ZMYWax6Y9I66oxHZOHAs="
     }
   },
   "cacheBootResources": true,

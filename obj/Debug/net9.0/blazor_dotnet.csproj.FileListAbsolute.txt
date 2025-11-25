@@ -199,8 +199,6 @@ D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\dotnet.ru
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\icudt_CJK.tjcz0u77k5.dat
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\icudt_EFIGS.tptq2av103.dat
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\icudt_no_CJK.lfu7j35m59.dat
-D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\blazor_dotnet.56la7x1krv.wasm
-D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\blazor_dotnet.s5eqa2qzxq.pdb
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\blazor.boot.json
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\blazor.webassembly.js.gz
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\Microsoft.AspNetCore.Authorization.z6jo10m0rd.wasm.gz
@@ -403,8 +401,6 @@ D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\dotnet.ru
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\icudt_CJK.tjcz0u77k5.dat.gz
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\icudt_EFIGS.tptq2av103.dat.gz
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\icudt_no_CJK.lfu7j35m59.dat.gz
-D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\blazor_dotnet.56la7x1krv.wasm.gz
-D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\blazor_dotnet.s5eqa2qzxq.pdb.gz
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\blazor.boot.json.gz
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\blazor_dotnet.staticwebassets.runtime.json
 D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\blazor_dotnet.staticwebassets.endpoints.json
@@ -1068,9 +1064,6 @@ D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\compressed\0h4thhh0ik-zbl9qy
 D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\compressed\9xi7ch93cq-tjcz0u77k5.gz
 D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\compressed\7ushlwsw6x-tptq2av103.gz
 D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\compressed\9j769y0l06-lfu7j35m59.gz
-D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\compressed\osu3ciswgg-56la7x1krv.gz
-D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\compressed\41jljbi040-s5eqa2qzxq.gz
-D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\compressed\l2s8ptsl5p-g3hytxeuv0.gz
 D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\staticwebassets.build.json
 D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\staticwebassets.build.json.cache
 D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\staticwebassets.development.json
@@ -1080,3 +1073,11 @@ D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\blazor_dotnet.dll
 D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\refint\blazor_dotnet.dll
 D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\blazor_dotnet.pdb
 D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\ref\blazor_dotnet.dll
+D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\blazor_dotnet.en6r3385lm.wasm
+D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\blazor_dotnet.lm4yya6g8z.pdb
+D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\blazor_dotnet.en6r3385lm.wasm.gz
+D:\Công nghệ .NET\blazor_dotnet\bin\Debug\net9.0\wwwroot\_framework\blazor_dotnet.lm4yya6g8z.pdb.gz
+D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\blazor_dotnet.sourcelink.json
+D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\compressed\osu3ciswgg-en6r3385lm.gz
+D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\compressed\41jljbi040-lm4yya6g8z.gz
+D:\Công nghệ .NET\blazor_dotnet\obj\Debug\net9.0\compressed\l2s8ptsl5p-o0clj2oi8b.gz
