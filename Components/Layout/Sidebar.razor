@@ -1,0 +1,97 @@
+﻿@using Dotnet20Blazor.Utils
+<div class="@CssUtils.Cn(
+                "fixed top-0 z-30 flex h-screen w-60 flex-col border-r bg-sidebar-background text-sidebar-foreground transform transition-transform duration-200",
+                Open ? "translate-x-0 left-0" : "-translate-x-full left-0"
+            )">
+    <div class="flex h-40 items-center justify-center border-b px-4">
+
+        <image class="h-40 w-40" src="logo.png">
+        </image>
+    </div>
+    <div class="flex-1 overflow-y-auto py-4">
+        <nav class="grid items-start gap-2 px-4">
+            @foreach (var item in NavItems) {
+                <NavLink href="@item.Href"
+                         class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
+                         Match="NavLinkMatch.Prefix"
+                         ActiveClass="bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent/90">
+                    @item.IconFragment
+                    <span>@item.Name</span>
+                </NavLink>
+            }
+        </nav>
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool Open { get; set; } = true;
+
+    private class NavItem {
+        public string Name { get; set; } = "";
+        public string Href { get; set; } = "";
+        public RenderFragment? IconFragment { get; set; }
+    }
+
+    private readonly List<NavItem> NavItems = new() {
+        new NavItem {
+            Name = "Bảng điều khiển", Href = "dashboard", IconFragment = @<Icon Size="20">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                <path d="M3 9h18"/>
+                <path d="M9 21V9"/>
+            </Icon>
+        },
+        new NavItem {
+            Name = "Khách hàng", Href = "customers", IconFragment = @<Icon Size="20">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </Icon>
+        },
+        new NavItem {
+            Name = "Sản phẩm", Href = "products", IconFragment = @<Icon Size="20">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                <path d="M3 6h18"/>
+                <path d="M16 10a4 4 0 0 1-8 0"/>
+            </Icon>
+        },
+        new NavItem {
+            Name = "Danh mục", Href = "categories", IconFragment = @<Icon Size="20">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                <polyline points="2 17 12 22 22 17"/>
+                <polyline points="2 12 12 17 22 12"/>
+            </Icon>
+        },
+        new NavItem {
+            Name = "Đơn hàng", Href = "orders", IconFragment = @<Icon Size="20">
+                <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                <path d="M12 11h4"/>
+                <path d="M12 16h4"/>
+                <path d="M8 11h.01"/>
+                <path d="M8 16h.01"/>
+            </Icon>
+        },
+        new NavItem {
+            Name = "Người dùng", Href = "users", IconFragment = @<Icon Size="20">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </Icon>
+        },
+        new NavItem {
+            Name = "Nhà cung cấp", Href = "suppliers", IconFragment = @<Icon Size="20">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                <path d="M3 9h18"/>
+                <path d="M9 21V9"/>
+            </Icon>
+        },
+        new NavItem {
+            Name = "Khuyến mãi", Href = "promotions", IconFragment = @<Icon Size="20">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                <path d="M3 9h18"/>
+                <path d="M9 21V9"/>
+            </Icon>
+        }
+    };
+
+}

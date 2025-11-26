@@ -1,0 +1,145 @@
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@inject ICustomerService CustomerService
+
+<Dialog @bind-IsOpen="IsOpen" Title="Thanh toán đơn hàng" Class="max-w-lg">
+    <div class="space-y-6 py-2">
+        <div class="text-center">
+            <p class="text-sm text-muted-foreground">Tổng tiền cần thanh toán</p>
+            <p class="text-3xl font-bold text-primary">@GrandTotal.ToString("N0") đ</p>
+        </div>
+
+
+        <div class="space-y-2">
+            <Label>Khách hàng <span class="text-destructive">*</span></Label>
+
+            @if (selectedCustomer != null) {
+                <div class="flex items-center justify-between p-3 border rounded-md bg-muted/20">
+                    <div>
+                        <p class="font-medium">@selectedCustomer.Name</p>
+                        <p class="text-xs text-muted-foreground">@selectedCustomer.Phone</p>
+                    </div>
+                    <Button Variant="ghost" Size="sm" OnClick="RemoveCustomer">Thay đổi</Button>
+                </div>
+            } else {
+                <div class="relative">
+                    <Input TValue="string" Value="@searchTerm" ValueChanged="HandleSearch"
+                           placeholder="Tìm tên hoặc SĐT..."/>
+                    @if (filteredCustomers.Any() && !string.IsNullOrEmpty(searchTerm)) {
+                        <div
+                            class="absolute top-full left-0 w-full mt-1 bg-popover border rounded-md shadow-md max-h-48 overflow-y-auto z-50">
+                            @foreach (var cus in filteredCustomers) {
+                                <div class="p-2 hover:bg-accent cursor-pointer text-sm"
+                                     @onclick="() => SelectCustomer(cus)">
+                                    <div class="font-medium">@cus.Name</div>
+                                    <div class="text-xs text-muted-foreground">@cus.Phone - @cus.Email</div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+
+        <div class="space-y-3">
+            <Label>Phương thức thanh toán</Label>
+            <div class="grid grid-cols-2 gap-3">
+
+                <div class="@GetMethodClass("Cash")" @onclick='() => paymentMethod = "Cash"'>
+                    <div class="mb-2 h-8 w-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center">
+                        <Icon Size="18">
+                            <rect width="20" height="12" x="2" y="6" rx="2"/>
+                            <circle cx="12" cy="12" r="2"/>
+                            <path d="M6 12h.01M18 12h.01"/>
+                        </Icon>
+                    </div>
+                    <span class="font-medium text-sm">Tiền mặt</span>
+                </div>
+
+
+                <div class="@GetMethodClass("VNPAY")" @onclick='() => paymentMethod = "VNPAY"'>
+                    <div class="mb-2 h-8 w-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
+                        <Icon Size="18">
+                            <rect width="20" height="14" x="2" y="5" rx="2"/>
+                            <line x1="2" x2="22" y1="10" y2="10"/>
+                        </Icon>
+                    </div>
+                    <span class="font-medium text-sm">VNPAY</span>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="flex justify-end gap-2 pt-4 border-t">
+            <Button Variant="outline" OnClick="Close">Hủy</Button>
+            <Button OnClick="Confirm" disabled="@(selectedCustomer == null)">
+                Xác nhận thanh toán
+            </Button>
+        </div>
+    </div>
+</Dialog>
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+    [Parameter] public decimal GrandTotal { get; set; }
+
+
+    [Parameter] public EventCallback<(string customerId, string method)> OnConfirm { get; set; }
+
+    private List<CustomerDto> allCustomers = new();
+    private List<CustomerDto> filteredCustomers = new();
+    private CustomerDto? selectedCustomer;
+    private string searchTerm = "";
+    private string paymentMethod = "Cash";
+
+    protected override async Task OnInitializedAsync() {
+        var res = await CustomerService.GetAllCustomers(1, 1000);
+        allCustomers = res.Data ?? new List<CustomerDto>();
+    }
+
+    private void HandleSearch(string value) {
+        searchTerm = value;
+        if (string.IsNullOrWhiteSpace(value)) {
+            filteredCustomers.Clear();
+        } else {
+            var lower = value.ToLower();
+            filteredCustomers = allCustomers
+                .Where(c => c.Name.ToLower().Contains(lower) || c.Phone.Contains(lower))
+                .Take(5)
+                .ToList();
+        }
+    }
+
+    private void SelectCustomer(CustomerDto cus) {
+        selectedCustomer = cus;
+        searchTerm = "";
+        filteredCustomers.Clear();
+    }
+
+    private void RemoveCustomer() {
+        selectedCustomer = null;
+    }
+
+    private string GetMethodClass(string method) {
+        var baseClass = "border rounded-xl p-4 cursor-pointer transition-all flex flex-col items-center justify-center hover:border-primary hover:bg-accent/50";
+        if (paymentMethod == method) {
+            return baseClass + " border-primary bg-primary/5 ring-1 ring-primary";
+        }
+
+        return baseClass + " bg-white dark:bg-card";
+    }
+
+    private async Task Close() {
+        IsOpen = false;
+        await IsOpenChanged.InvokeAsync(false);
+    }
+
+    private async Task Confirm() {
+        if (selectedCustomer != null) {
+            await OnConfirm.InvokeAsync((selectedCustomer.Id, paymentMethod));
+        }
+    }
+
+}

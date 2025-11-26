@@ -1,12 +1,41 @@
-﻿<Router AppAssembly="@typeof(App).Assembly">
-    <Found Context="routeData">
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
-        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
-    </Found>
-    <NotFound>
-        <PageTitle>Not found</PageTitle>
-        <LayoutView Layout="@typeof(MainLayout)">
-            <p role="alert">Sorry, there's nothing at this address.</p>
-        </LayoutView>
-    </NotFound>
-</Router>
+﻿<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(App).Assembly">
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+
+                <Authorizing>
+                    <div class="flex h-screen w-full items-center justify-center">
+                        <p class="text-muted-foreground">Đang xác thực...</p>
+                    </div>
+                </Authorizing>
+
+                <NotAuthorized>
+                    @if (context.User.Identity?.IsAuthenticated != true) {
+                        <div class="flex h-screen w-full flex-col items-center justify-center gap-4">
+                            <h1 class="text-2xl font-bold">Bạn chưa đăng nhập</h1>
+                            <a href="login" class="text-primary hover:underline">Đi đến trang đăng nhập</a>
+                        </div>
+                    } else {
+                        <div class="flex h-screen w-full flex-col items-center justify-center gap-4">
+                            <h1 class="text-destructive text-2xl font-bold">Truy cập bị từ chối</h1>
+                            <p>Bạn không có quyền truy cập vào trang này.</p>
+                            <a href="/" class="text-primary hover:underline">Về trang chủ</a>
+                        </div>
+                    }
+                </NotAuthorized>
+            </AuthorizeRouteView>
+            <FocusOnNavigate RouteData="@routeData" Selector="h1"/>
+        </Found>
+
+        <NotFound>
+            <PageTitle>Not found</PageTitle>
+            <LayoutView Layout="@typeof(MainLayout)">
+                <div class="flex h-screen w-full flex-col items-center justify-center gap-2">
+                    <h1 class="text-4xl font-bold">404</h1>
+                    <p class="text-muted-foreground">Xin lỗi, không tìm thấy địa chỉ này.</p>
+                    <a href="/" class="text-primary hover:underline">Quay lại trang chủ</a>
+                </div>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>

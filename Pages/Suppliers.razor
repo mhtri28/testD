@@ -1,0 +1,169 @@
+@page "/suppliers"
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@attribute [Authorize]
+@inject ISupplierService SupplierService
+@inject IJSRuntime JS
+
+<div class="p-6 space-y-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 class="text-2xl font-bold tracking-tight">Nhà cung cấp</h1>
+        <div class="flex gap-2 w-full sm:w-auto">
+            <Input @bind-Value="searchTerm" @bind-Value:after="HandleSearch" Class="max-w-xs"
+                   placeholder="Tìm kiếm..."/>
+            <Button OnClick="OpenAddDialog">
+                <Icon Size="16" Class="mr-2">
+                    <path d="M5 12h14"/>
+                    <path d="M12 5v14"/>
+                </Icon>
+                Thêm mới
+            </Button>
+        </div>
+    </div>
+
+    <div class="rounded-md border bg-card text-card-foreground shadow-sm overflow-hidden">
+        <div class="relative w-full overflow-auto">
+            <table class="w-full caption-bottom text-sm">
+                <thead class="[&_tr]:border-b">
+                <tr class="border-b transition-colors hover:bg-muted/50">
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Tên NCC</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Email</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">SĐT</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Địa chỉ</th>
+                    <th class="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                @if (isLoading) {
+                    <tr>
+                        <td colspan="5" class="p-4 text-center">Đang tải...</td>
+                    </tr>
+                } else if (!suppliers.Any()) {
+                    <tr>
+                        <td colspan="5" class="p-4 text-center text-muted-foreground">Không có dữ liệu.</td>
+                    </tr>
+                } else {
+                    @foreach (var item in suppliers) {
+                        <tr class="border-b transition-colors hover:bg-muted/50">
+                            <td class="p-4 font-medium">@item.Name</td>
+                            <td class="p-4">@item.Email</td>
+                            <td class="p-4">@item.Phone</td>
+                            <td class="p-4">@item.Address</td>
+                            <td class="p-4 text-right">
+                                <Button Variant="ghost" Size="icon" OnClick="() => OpenEditDialog(item)">
+                                    <Icon Size="16">
+                                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                                    </Icon>
+                                </Button>
+                                <Button Variant="ghost" Size="icon" Class="text-destructive hover:text-destructive"
+                                        OnClick="() => DeleteSupplier(item)">
+                                    <Icon Size="16">
+                                        <path d="M3 6h18"/>
+                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                    </Icon>
+                                </Button>
+                            </td>
+                        </tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-end">
+        <Pagination CurrentPage="page" TotalPages="totalPage" OnPageChanged="HandlePageChange"/>
+    </div>
+
+    <Dialog @bind-IsOpen="isDialogOpen" Title="@(isEditMode ? "Sửa nhà cung cấp" : "Thêm nhà cung cấp")">
+        <EditForm Model="editingSupplier" OnValidSubmit="HandleSubmit">
+            <DataAnnotationsValidator/>
+            <div class="grid gap-4 py-4">
+                <div class="space-y-2">
+                    <Label>Tên nhà cung cấp</Label>
+                    <Input @bind-Value="editingSupplier.Name"/>
+                    <ValidationMessage For="() => editingSupplier.Name" class="text-xs text-destructive"/>
+                </div>
+                <div class="space-y-2">
+                    <Label>Email</Label>
+                    <Input @bind-Value="editingSupplier.Email"/>
+                    <ValidationMessage For="() => editingSupplier.Email" class="text-xs text-destructive"/>
+                </div>
+                <div class="space-y-2">
+                    <Label>Số điện thoại</Label>
+                    <Input @bind-Value="editingSupplier.Phone"/>
+                </div>
+                <div class="space-y-2">
+                    <Label>Địa chỉ</Label>
+                    <Input @bind-Value="editingSupplier.Address"/>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <Button Type="button" Variant="outline" OnClick="() => isDialogOpen = false">Hủy</Button>
+                <Button Type="submit" IsLoading="isSubmitting">Lưu</Button>
+            </div>
+        </EditForm>
+    </Dialog>
+</div>
+
+@code {
+    private List<SupplierDto> suppliers = new();
+    private int page = 1;
+    private readonly int pageSize = 10;
+    private int totalPage = 1;
+    private string searchTerm = "";
+    private bool isLoading, isDialogOpen, isEditMode, isSubmitting;
+    private SupplierDto editingSupplier = new();
+
+    protected override async Task OnInitializedAsync() {
+        await LoadData();
+    }
+
+    private async Task LoadData() {
+        isLoading = true;
+        var result = await SupplierService.GetAllSuppliers(page, pageSize, searchTerm);
+        suppliers = result.Data ?? new List<SupplierDto>();
+        if (result.Meta != null) totalPage = result.Meta.TotalPage;
+        isLoading = false;
+    }
+
+    private async Task HandleSearch() {
+        page = 1;
+        await LoadData();
+    }
+
+    private async Task HandlePageChange(int p) {
+        page = p;
+        await LoadData();
+    }
+
+    private void OpenAddDialog() {
+        editingSupplier = new SupplierDto();
+        isEditMode = false;
+        isDialogOpen = true;
+    }
+
+    private void OpenEditDialog(SupplierDto s) {
+        editingSupplier = new SupplierDto { Id = s.Id, Name = s.Name, Email = s.Email, Phone = s.Phone, Address = s.Address };
+        isEditMode = true;
+        isDialogOpen = true;
+    }
+
+    private async Task HandleSubmit() {
+        isSubmitting = true;
+        if (isEditMode) await SupplierService.UpdateSupplier(editingSupplier);
+        else await SupplierService.CreateSupplier(editingSupplier);
+        isDialogOpen = false;
+        isSubmitting = false;
+        await LoadData();
+    }
+
+    private async Task DeleteSupplier(SupplierDto s) {
+        if (await JS.InvokeAsync<bool>("confirm", $"Xóa {s.Name}?")) {
+            await SupplierService.DeleteSupplier(s.Id);
+            await LoadData();
+        }
+    }
+
+}

@@ -1,0 +1,35 @@
+<nav class="flex items-center justify-center space-x-2">
+  <Button Variant="outline" Size="icon" Class="h-8 w-8"
+          OnClick="() => OnPageChanged.InvokeAsync(CurrentPage - 1)"
+          disabled="@(CurrentPage <= 1)">
+    <Icon Size="16">
+      <path d="m15 18-6-6 6-6"/>
+    </Icon> @* ChevronLeft *@
+  </Button>
+
+  @if (TotalPages <= 7) {
+    @for (var i = 1; i <= TotalPages; i++) {
+      var p = i;
+      <Button Variant="@(CurrentPage == p ? "default" : "outline")" Size="sm" Class="h-8 w-8 p-0"
+              OnClick="() => OnPageChanged.InvokeAsync(p)">
+        @p
+      </Button>
+    }
+  } else {
+    <span class="text-sm text-muted-foreground">Trang @CurrentPage / @TotalPages</span>
+  }
+
+  <Button Variant="outline" Size="icon" Class="h-8 w-8"
+          OnClick="() => OnPageChanged.InvokeAsync(CurrentPage + 1)"
+          disabled="@(CurrentPage >= TotalPages)">
+    <Icon Size="16">
+      <path d="m9 18 6-6-6-6"/>
+    </Icon> @* ChevronRight *@
+  </Button>
+</nav>
+
+@code {
+  [Parameter] public int CurrentPage { get; set; } = 1;
+  [Parameter] public int TotalPages { get; set; } = 1;
+  [Parameter] public EventCallback<int> OnPageChanged { get; set; }
+}

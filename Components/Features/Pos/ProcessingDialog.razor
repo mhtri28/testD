@@ -1,0 +1,10 @@
+﻿<div
+  class="@(IsOpen ? "fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm" : "hidden")">
+  <div class="bg-background p-6 rounded-xl shadow-xl flex flex-col items-center animate-in zoom-in-95">
+    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mb-4"></div>
+    <p class="font-medium">Đang xử lý giao dịch...</p>
+    <p class="text-xs text-muted-foreground">Vui lòng không tắt trình duyệt</p>
+  </div>
+</div>
+
+@code { [Parameter] public bool IsOpen { get; set; } }

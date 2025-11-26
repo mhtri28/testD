@@ -1,0 +1,87 @@
+﻿@* Khai báo TValue để component nhận nhiều kiểu dữ liệu *@
+@using System.ComponentModel
+@using System.Globalization
+@using System.Linq.Expressions
+@using Dotnet20Blazor.Utils
+@typeparam TValue
+
+<input
+    type="@Type"
+    class="@ComputedClass"
+    value="@CurrentValueAsString"
+    @onchange="OnValueChanged"
+    @attributes="AdditionalAttributes"/>
+
+@code {
+    [Parameter] public TValue? Value { get; set; }
+    [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<TValue>>? ValueExpression { get; set; }
+
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public string Type { get; set; } = "text";
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string ComputedClass => CssUtils.Cn(
+        "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+        Class
+    );
+
+    private string? CurrentValueAsString {
+        get {
+            if (Value == null) return null;
+
+            if (Value is DateTime dt && Type == "date") {
+                return dt.ToString("yyyy-MM-dd");
+            }
+
+            if (typeof(TValue) == typeof(decimal) || typeof(TValue) == typeof(double)) {
+                return string.Format(CultureInfo.InvariantCulture, "{0}", Value);
+            }
+
+            return Value.ToString();
+        }
+    }
+
+    private async Task OnValueChanged(ChangeEventArgs e) {
+        var stringValue = e.Value?.ToString();
+
+        if (TryConvertTo(stringValue, out TValue? result)) {
+            await ValueChanged.InvokeAsync(result);
+        }
+    }
+
+    private bool TryConvertTo<T>(string? value, out T? result) {
+        if (string.IsNullOrEmpty(value)) {
+            result = default;
+            return true;
+        }
+
+        try {
+            var type = typeof(T);
+
+            if (Nullable.GetUnderlyingType(type) != null) {
+                type = Nullable.GetUnderlyingType(type);
+            }
+
+            if (type == typeof(string)) {
+                result = (T)(object)value;
+                return true;
+            }
+
+            var converter = TypeDescriptor.GetConverter(type!);
+            if (converter.CanConvertFrom(typeof(string))) {
+                result = (T?)converter.ConvertFromString(null, CultureInfo.InvariantCulture, value);
+                return true;
+            }
+
+            result = (T?)Convert.ChangeType(value, type!, CultureInfo.InvariantCulture);
+            return true;
+        } catch {
+            result = default;
+            return false;
+        }
+    }
+
+}

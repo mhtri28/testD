@@ -1,0 +1,6 @@
+﻿.idea
+/bin
+/node_modules
+/obj
+pnpm-lock.yaml
+yarn.lock

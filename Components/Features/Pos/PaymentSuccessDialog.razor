@@ -1,0 +1,34 @@
+<Dialog @bind-IsOpen="IsOpen" Title="Thanh toán thành công!" Class="max-w-sm">
+  <div class="flex flex-col items-center text-center py-4 space-y-4">
+    <div class="h-16 w-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center">
+      <Icon Size="32">
+        <polyline points="20 6 9 17 4 12"/>
+      </Icon>
+    </div>
+    <div>
+      <p class="text-lg font-bold">@GrandTotal.ToString("N0") đ</p>
+      <p class="text-sm text-muted-foreground">Mã đơn: <span class="font-mono text-foreground">@OrderId</span></p>
+    </div>
+
+    @if (PaymentMethod == "Cash") {
+      <div class="w-full bg-muted/50 p-3 rounded-md text-sm">
+        <div class="flex justify-between"><span>Tiền khách đưa:</span> <span>@Tendered.ToString("N0")</span></div>
+        <div class="flex justify-between font-bold mt-1"><span>Tiền thừa:</span> <span>@Change.ToString("N0")</span>
+        </div>
+      </div>
+    }
+
+    <Button Class="w-full" OnClick="OnNewOrder">Tạo đơn hàng mới</Button>
+  </div>
+</Dialog>
+
+@code {
+  [Parameter] public bool IsOpen { get; set; }
+  [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+  [Parameter] public decimal GrandTotal { get; set; }
+  [Parameter] public string OrderId { get; set; } = "";
+  [Parameter] public string PaymentMethod { get; set; } = "";
+  [Parameter] public decimal Tendered { get; set; }
+  [Parameter] public decimal Change { get; set; }
+  [Parameter] public EventCallback OnNewOrder { get; set; }
+}

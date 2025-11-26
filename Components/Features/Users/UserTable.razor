@@ -1,0 +1,61 @@
+@using Dotnet20Blazor.Models
+<div class="rounded-md border bg-card text-card-foreground shadow-sm overflow-hidden">
+    <div class="relative w-full overflow-auto">
+        <table class="w-full caption-bottom text-sm">
+            <thead class="[&_tr]:border-b">
+            <tr class="border-b transition-colors hover:bg-muted/50">
+                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Tên đăng nhập</th>
+                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Họ Tên</th>
+                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Vai trò</th>
+                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Ngày tạo</th>
+                <th class="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            @if (Users == null || !Users.Any()) {
+                <tr>
+                    <td colspan="5" class="p-4 text-center text-muted-foreground">Không có dữ liệu.</td>
+                </tr>
+            } else {
+                @foreach (var user in Users) {
+                    <tr class="border-b transition-colors hover:bg-muted/50">
+                        <td class="p-4 font-medium">@user.UserName</td>
+                        <td class="p-4">@user.FullName</td>
+                        <td class="p-4">
+                            <span class="@GetRoleClass(user.Role)">@user.Role</span>
+                        </td>
+                        <td class="p-4 text-muted-foreground">
+                            @(user.CreatedAt.HasValue ? user.CreatedAt.Value.ToString("dd/MM/yyyy") : "-")
+                        </td>
+                        <td class="p-4 text-right">
+                            <Button Variant="ghost" Size="icon" OnClick="() => OnEdit.InvokeAsync(user)"
+                                    Class="text-blue-600 hover:text-blue-700 hover:bg-blue-50">
+                                <Icon Size="16">
+                                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                                </Icon>
+                            </Button>
+
+                            @* <Button Variant="ghost" Size="icon" Class="text-destructive hover:text-destructive" OnClick="() => OnDelete.InvokeAsync(user)">
+                                <Icon Size="16"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></Icon>
+                            </Button> *@
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter] public List<UserDto> Users { get; set; } = new();
+    [Parameter] public EventCallback<UserDto> OnEdit { get; set; }
+    [Parameter] public EventCallback<UserDto> OnDelete { get; set; }
+
+    private string GetRoleClass(string role) {
+        return role == "Admin"
+            ? "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-100 text-red-800"
+            : "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-blue-100 text-blue-800";
+    }
+
+}

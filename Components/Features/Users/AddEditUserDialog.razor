@@ -1,0 +1,67 @@
+@using Dotnet20Blazor.Models
+<Dialog @bind-IsOpen="IsOpen" Title="@(IsEditMode ? "Chỉnh sửa người dùng" : "Thêm người dùng mới")" Class="max-w-lg">
+    <EditForm Model="User" OnValidSubmit="HandleSubmit">
+        <DataAnnotationsValidator/>
+
+        <div class="space-y-4 py-4">
+
+            <div class="grid grid-cols-[130px_1fr] items-center gap-3">
+                <Label Class="text-right">Tên đăng nhập</Label>
+                <div>
+
+                    <Input @bind-Value="User.UserName"
+                           disabled="@IsEditMode"
+                           placeholder="Nhập tên đăng nhập"/>
+                    <ValidationMessage For="() => User.UserName" class="text-xs text-destructive mt-1"/>
+                </div>
+            </div>
+
+
+            <div class="grid grid-cols-[130px_1fr] items-center gap-3">
+                <Label Class="text-right">Họ và tên</Label>
+                <div>
+                    <Input @bind-Value="User.FullName" placeholder="Nhập họ và tên"/>
+                    <ValidationMessage For="() => User.FullName" class="text-xs text-destructive mt-1"/>
+                </div>
+            </div>
+
+
+            <div class="grid grid-cols-[130px_1fr] items-center gap-3">
+                <Label Class="text-right">Vai trò</Label>
+                <div>
+                    <NativeSelect @bind-Value="User.Role">
+                        <option value="Staff">Nhân viên (Staff)</option>
+                        <option value="Admin">Quản trị viên (Admin)</option>
+                    </NativeSelect>
+                    <ValidationMessage For="() => User.Role" class="text-xs text-destructive mt-1"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-4">
+            <Button Type="button" Variant="outline" OnClick="Close">Hủy</Button>
+            <Button Type="submit" IsLoading="IsSubmitting">
+                @(IsEditMode ? "Lưu thay đổi" : "Thêm người dùng")
+            </Button>
+        </div>
+    </EditForm>
+</Dialog>
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+    [Parameter] public UserDto User { get; set; } = new();
+    [Parameter] public bool IsEditMode { get; set; }
+    [Parameter] public bool IsSubmitting { get; set; }
+    [Parameter] public EventCallback OnSubmit { get; set; }
+
+    private async Task Close() {
+        IsOpen = false;
+        await IsOpenChanged.InvokeAsync(false);
+    }
+
+    private async Task HandleSubmit() {
+        await OnSubmit.InvokeAsync();
+    }
+
+}

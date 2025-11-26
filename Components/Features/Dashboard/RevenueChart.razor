@@ -1,0 +1,45 @@
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@inject ILogisticService LogisticService
+
+<Card Class="rounded-2xl shadow-md h-full">
+  <CardHeader>
+    <CardTitle Class="text-lg font-semibold">Doanh thu 6 tháng qua</CardTitle>
+  </CardHeader>
+  <CardContent Class="h-[300px] p-4">
+    @if (data.Any()) {
+      <ApexChart TItem="RevenueMonthItem" Options="options" Height="280">
+        <ApexPointSeries TItem="RevenueMonthItem"
+                         Items="data"
+                         Name="Revenue"
+                         SeriesType="SeriesType.Bar"
+                         XValue="@(e => e.Name)"
+                         YValue="@(e => e.Revenue)"
+                         Color="#8884d8"/>
+      </ApexChart>
+    } else {
+      <div class="flex h-full items-center justify-center text-muted-foreground">Đang tải...</div>
+    }
+  </CardContent>
+</Card>
+
+@code {
+  private List<RevenueMonthItem> data = new();
+  private readonly ApexChartOptions<RevenueMonthItem> options = new();
+
+  protected override async Task OnInitializedAsync() {
+    options.Chart = new Chart { Toolbar = new Toolbar { Show = false } };
+    options.PlotOptions = new PlotOptions { Bar = new PlotOptionsBar { BorderRadius = 4 } };
+    options.DataLabels = new DataLabels { Enabled = false };
+    options.Yaxis = new List<YAxis> {
+      new() {
+        Labels = new YAxisLabels {
+          Formatter = @"function (value) { return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumSignificantDigits: 3 }).format(value); }"
+        }
+      }
+    };
+
+    data = await LogisticService.GetRevenueMonths();
+  }
+
+}

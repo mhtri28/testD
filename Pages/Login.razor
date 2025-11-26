@@ -1,0 +1,84 @@
+﻿@page "/login"
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+
+<div
+    class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:to-gray-950 p-4">
+    <Card Class="w-full max-w-md rounded-2xl shadow-lg">
+        <CardHeader Class="text-center">
+            <h1 class="text-4xl font-extrabold tracking-tight text-primary mb-2">
+                Tiệm tạp hóa bà 7
+            </h1>
+            <CardTitle Class="text-3xl font-bold">
+                Chào mừng bạn
+            </CardTitle>
+            <div class="text-sm text-muted-foreground">
+                Đăng nhập để vào hệ thống quản lý
+            </div>
+        </CardHeader>
+
+        <CardContent>
+            <div class="grid gap-4">
+                <div class="space-y-2">
+                    <Label>Tên đăng nhập</Label>
+                    <div class="relative flex items-center">
+                        <Icon Class="absolute left-3 h-4 w-4 text-muted-foreground">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </Icon>
+                        <Input @bind-Value="loginModel.UserName" Class="pl-10" placeholder="Nhập tên đăng nhập"/>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <Label>Mật khẩu</Label>
+                    <div class="relative flex items-center">
+                        <Icon Class="absolute left-3 h-4 w-4 text-muted-foreground">
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </Icon>
+                        <Input @bind-Value="loginModel.Password" Type="password" Class="pl-10" placeholder="••••••••"/>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage)) {
+                    <div class="text-sm text-destructive font-medium">
+                        @errorMessage
+                    </div>
+                }
+
+                <Button Class="w-full bg-gradient-to-r from-primary to-blue-600 hover:from-blue-600 hover:to-primary"
+                        OnClick="HandleLogin"
+                        IsLoading="isLoading">
+                    @if (isLoading) {
+                        <span>Đang đăng nhập...</span>
+                    } else {
+                        <span>Đăng nhập</span>
+                    }
+                </Button>
+            </div>
+        </CardContent>
+    </Card>
+</div>
+
+@code {
+    private readonly LoginRequest loginModel = new();
+    private bool isLoading;
+    private string errorMessage = "";
+
+    private async Task HandleLogin() {
+        isLoading = true;
+        errorMessage = "";
+        try {
+            await AuthService.Login(loginModel);
+            Navigation.NavigateTo("/dashboard");
+        } catch (Exception ex) {
+            errorMessage = ex.Message;
+        } finally {
+            isLoading = false;
+        }
+    }
+
+}

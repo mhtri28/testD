@@ -1,35 +1,42 @@
+using Blazored.LocalStorage;
+using Dotnet20Blazor;
+using Dotnet20Blazor.Services;
+using Dotnet20Blazor.State;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using blazor_dotnet;
-using BlazorDotNet.Services;
-using BlazorDotNet.Services.User;
-using BlazorDotNet.Services.Auth;
-using BlazorDotNet.Services.Category;
-using BlazorDotNet.Services.Customer;
-using BlazorDotNet.Services.External;
-using BlazorDotNet.Services.Logistic;
-using BlazorDotNet.Services.Order;
-using BlazorDotNet.Services.Product;
-using BlazorDotNet.Services.Promo;
-using BlazorDotNet.Services.Supplier;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-builder.Services.AddScoped(sp =>
-    new HttpClient { BaseAddress = new Uri("http://localhost:5141/") });
+builder.Services.AddBlazoredLocalStorage();
 
-builder.Services.AddScoped<ApiClient>();
+builder.Services.AddTransient<CustomHttpHandler>();
+
+var apiBaseUrl = builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5181/api/";
+
+builder.Services.AddHttpClient("Dotnet20Api", client =>
+    client.BaseAddress = new Uri(apiBaseUrl))
+  .AddHttpMessageHandler<CustomHttpHandler>();
+
+builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("Dotnet20Api"));
+
+builder.Services.AddAuthorizationCore();
+
+
+builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
-builder.Services.AddScoped<IExternalService, ExternalService>();
-builder.Services.AddScoped<ILogisticService, LogisticService>();
-builder.Services.AddScoped<IOrderService, OrderService>();
-builder.Services.AddScoped<IProductService, ProductService>();
-builder.Services.AddScoped<IPromotionService, PromotionService>();
 builder.Services.AddScoped<ISupplierService, SupplierService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IExternalService, ExternalService>();
+builder.Services.AddScoped<IPromotionService, PromotionService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<PosState>();
+builder.Services.AddScoped<ILogisticService, LogisticService>();
+
 
 await builder.Build().RunAsync();

@@ -1,0 +1,28 @@
+@using System.Linq.Expressions
+@using Dotnet20Blazor.Utils
+<div class="relative">
+  <select class="@ComputedClass" value="@Value" @onchange="OnValueChanged" @attributes="AdditionalAttributes">
+    @ChildContent
+  </select>
+</div>
+
+@code {
+  [Parameter] public string? Value { get; set; }
+  [Parameter] public EventCallback<string> ValueChanged { get; set; }
+  [Parameter] public Expression<Func<string>>? ValueExpression { get; set; }
+  [Parameter] public string Class { get; set; } = "";
+  [Parameter] public RenderFragment? ChildContent { get; set; }
+
+  [Parameter(CaptureUnmatchedValues = true)]
+  public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+  private string ComputedClass => CssUtils.Cn(
+    "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+    Class
+  );
+
+  private async Task OnValueChanged(ChangeEventArgs e) {
+    await ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty);
+  }
+
+}

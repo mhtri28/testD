@@ -1,0 +1,142 @@
+﻿@page "/categories"
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@attribute [Authorize]
+@inject ICategoryService CategoryService
+@inject IJSRuntime JS
+
+<div class="p-6 space-y-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 class="text-2xl font-bold tracking-tight">Danh mục sản phẩm</h1>
+        <div class="flex gap-2 w-full sm:w-auto">
+            <Input @bind-Value="searchTerm" @bind-Value:after="HandleSearch" Class="max-w-xs"
+                   placeholder="Tìm danh mục..."/>
+            <Button OnClick="OpenAddDialog">
+                <Icon Size="16" Class="mr-2">
+                    <path d="M5 12h14"/>
+                    <path d="M12 5v14"/>
+                </Icon>
+                Thêm mới
+            </Button>
+        </div>
+    </div>
+
+    <div class="rounded-md border bg-card text-card-foreground shadow-sm">
+        <table class="w-full caption-bottom text-sm">
+            <thead class="[&_tr]:border-b">
+            <tr class="border-b transition-colors hover:bg-muted/50">
+                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground w-[100px]">ID</th>
+                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Tên danh mục</th>
+                <th class="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            @if (categories.Any()) {
+                @foreach (var item in categories) {
+                    <tr class="border-b transition-colors hover:bg-muted/50">
+                        <td class="p-4 font-mono text-xs">@item.Id.Substring(0, 8)...</td>
+                        <td class="p-4 font-medium">@item.CategoryName</td>
+                        <td class="p-4 text-right">
+                            <Button Variant="ghost" Size="icon" OnClick="() => OpenEditDialog(item)">
+                                <Icon Size="16">
+                                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                                </Icon>
+                            </Button>
+                            <Button Variant="ghost" Size="icon" Class="text-destructive hover:text-destructive"
+                                    OnClick="() => DeleteCategory(item)">
+                                <Icon Size="16">
+                                    <path d="M3 6h18"/>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                </Icon>
+                            </Button>
+                        </td>
+                    </tr>
+                }
+            } else {
+                <tr>
+                    <td colspan="3" class="p-4 text-center text-muted-foreground">Không có danh mục nào.</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="flex items-center justify-end">
+        <Pagination CurrentPage="page" TotalPages="totalPage" OnPageChanged="HandlePageChange"/>
+    </div>
+
+    <Dialog @bind-IsOpen="isDialogOpen" Title="@(isEditMode ? "Sửa danh mục" : "Thêm danh mục")">
+        <EditForm Model="editingCategory" OnValidSubmit="HandleSubmit">
+            <DataAnnotationsValidator/>
+            <div class="py-4 space-y-2">
+                <Label>Tên danh mục</Label>
+                <Input @bind-Value="editingCategory.CategoryName"/>
+                <ValidationMessage For="() => editingCategory.CategoryName" class="text-xs text-destructive"/>
+            </div>
+            <div class="flex justify-end gap-2">
+                <Button Type="button" Variant="outline" OnClick="() => isDialogOpen = false">Hủy</Button>
+                <Button Type="submit" IsLoading="isSubmitting">Lưu</Button>
+            </div>
+        </EditForm>
+    </Dialog>
+</div>
+
+@code {
+    private List<CategoryDto> categories = new();
+    private int page = 1;
+    private readonly int pageSize = 10;
+    private int totalPage = 1;
+    private string searchTerm = "";
+    private bool isDialogOpen, isEditMode, isSubmitting;
+    private CategoryDto editingCategory = new();
+
+    protected override async Task OnInitializedAsync() {
+        await LoadData();
+    }
+
+    private async Task LoadData() {
+        var result = await CategoryService.GetCategories(page, pageSize, searchTerm);
+        categories = result.Data ?? new List<CategoryDto>();
+        if (result.Meta != null) totalPage = result.Meta.TotalPage;
+    }
+
+    private async Task HandleSearch() {
+        page = 1;
+        await LoadData();
+    }
+
+    private async Task HandlePageChange(int p) {
+        page = p;
+        await LoadData();
+    }
+
+    private void OpenAddDialog() {
+        editingCategory = new CategoryDto();
+        isEditMode = false;
+        isDialogOpen = true;
+    }
+
+    private void OpenEditDialog(CategoryDto c) {
+        editingCategory = new CategoryDto { Id = c.Id, CategoryName = c.CategoryName };
+        isEditMode = true;
+        isDialogOpen = true;
+    }
+
+    private async Task HandleSubmit() {
+        isSubmitting = true;
+        if (isEditMode) await CategoryService.UpdateCategory(editingCategory.Id, editingCategory.CategoryName);
+        else await CategoryService.CreateCategory(editingCategory.CategoryName);
+        isDialogOpen = false;
+        isSubmitting = false;
+        await LoadData();
+    }
+
+    private async Task DeleteCategory(CategoryDto c) {
+        if (await JS.InvokeAsync<bool>("confirm", $"Xóa danh mục {c.CategoryName}?")) {
+            await CategoryService.DeleteCategory(c.Id);
+            await LoadData();
+        }
+    }
+
+}

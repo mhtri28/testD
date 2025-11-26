@@ -1,0 +1,84 @@
+﻿@page "/dashboard"
+@using Dotnet20Blazor.Components.Features.Dashboard
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@attribute [Authorize]
+@inject ILogisticService LogisticService
+
+<div class="p-6 space-y-6 bg-background min-h-screen">
+    <h2 class="text-3xl font-bold mb-2">Tổng quan hệ thống</h2>
+
+    @* Stats Cards *@
+    <div class="grid gap-5 xl:gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <DashboardStatCard
+            Title="Tổng khách hàng"
+            Value="@customersData.Total"
+            Change="@customersData.Change"
+            ChangeType="@customersData.ChangeType"
+            SparklineData="@customersData.DetailData">
+            <IconFragment>
+                <Icon Size="16" Class="text-muted-foreground">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </Icon>
+            </IconFragment>
+        </DashboardStatCard>
+
+        <DashboardStatCard
+            Title="Tổng đơn hàng"
+            Value="@ordersData.Total"
+            Change="@ordersData.Change"
+            ChangeType="@ordersData.ChangeType"
+            SparklineData="@ordersData.DetailData">
+            <IconFragment>
+                <Icon Size="16" Class="text-muted-foreground">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                    <path d="M3 6h18"/>
+                    <path d="M16 10a4 4 0 0 1-8 0"/>
+                </Icon>
+            </IconFragment>
+        </DashboardStatCard>
+
+        <DashboardStatCard
+            Title="Tổng doanh thu"
+            Value="@revenueData.Total"
+            Change="@revenueData.Change"
+            ChangeType="@revenueData.ChangeType"
+            SparklineData="@revenueData.DetailData">
+            <IconFragment>
+                <Icon Size="16" Class="text-muted-foreground">
+                    <line x1="12" x2="12" y1="2" y2="22"/>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </Icon>
+            </IconFragment>
+        </DashboardStatCard>
+    </div>
+
+    @* Charts *@
+    <div class="grid gap-4 md:grid-cols-2">
+        <RevenueChart/>
+        <OrderStatusPieChart/>
+    </div>
+
+    @* Recent Orders *@
+    <RecentOrdersTable/>
+</div>
+
+@code {
+    private LogisticDataDto customersData = new();
+    private LogisticDataDto ordersData = new();
+    private LogisticDataDto revenueData = new();
+
+    protected override async Task OnInitializedAsync() {
+        var tasks = new List<Task> {
+            Task.Run(async () => customersData = await LogisticService.GetCustomerLogistics()),
+            Task.Run(async () => ordersData = await LogisticService.GetOrderLogistics()),
+            Task.Run(async () => revenueData = await LogisticService.GetRevenueLogistics())
+        };
+
+        await Task.WhenAll(tasks);
+    }
+
+}

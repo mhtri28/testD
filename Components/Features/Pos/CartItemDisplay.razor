@@ -1,0 +1,83 @@
+﻿@using Dotnet20Blazor.Models
+@inject IConfiguration Config
+
+<div
+    class="flex gap-3 p-3 bg-gray-50 dark:bg-muted/50 rounded-lg border border-transparent hover:border-border transition-colors group">
+
+    <div class="h-16 w-16 flex-shrink-0 overflow-hidden rounded-md border bg-white">
+        <img src="@GetFullImageUrl(Item.Url)" alt="@Item.ProductName" class="h-full w-full object-cover"
+             onerror="this.style.display='none'"/>
+    </div>
+
+    <div class="flex flex-1 flex-col justify-between">
+        <div class="flex justify-between items-start">
+            <h4 class="text-sm font-medium line-clamp-2 leading-tight" title="@Item.ProductName">@Item.ProductName</h4>
+            <button
+                class="text-muted-foreground hover:text-destructive p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                @onclick="OnRemove">
+                <Icon Size="16">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </Icon>
+            </button>
+        </div>
+
+        <div class="flex items-end justify-between">
+            <div class="flex items-center gap-2">
+
+                <button
+                    class="h-6 w-6 flex items-center justify-center rounded-md border bg-white hover:bg-accent disabled:opacity-50"
+                    @onclick="Decrease" disabled="@(Item.Quantity <= 1)">
+                    <Icon Size="14">
+                        <path d="M5 12h14"/>
+                    </Icon>
+                </button>
+
+                <span class="text-sm font-semibold w-6 text-center">@Item.Quantity</span>
+
+
+                <button
+                    class="h-6 w-6 flex items-center justify-center rounded-md border bg-white hover:bg-accent disabled:opacity-50"
+                    @onclick="Increase" disabled="@(Item.Quantity >= Item.Stock)">
+                    <Icon Size="14">
+                        <path d="M5 12h14"/>
+                        <path d="M12 5v14"/>
+                    </Icon>
+                </button>
+            </div>
+
+            <div class="text-sm font-bold text-primary">
+                @Item.SubTotal.ToString("N0")
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public CartItem Item { get; set; } = new();
+    [Parameter] public EventCallback<int> OnUpdateQuantity { get; set; }
+    [Parameter] public EventCallback OnRemove { get; set; }
+
+    private async Task Increase() {
+        if (Item.Quantity < Item.Stock) {
+            await OnUpdateQuantity.InvokeAsync(Item.Quantity + 1);
+        }
+    }
+
+    private async Task Decrease() {
+        if (Item.Quantity > 1) {
+            await OnUpdateQuantity.InvokeAsync(Item.Quantity - 1);
+        }
+    }
+
+    private string GetFullImageUrl(string? url) {
+        if (string.IsNullOrEmpty(url)) return "https://via.placeholder.com/60?text=img";
+        if (url.StartsWith("http")) return url;
+        var apiBase = Config["ApiBaseUrl"] ?? "http://localhost:5181/api";
+        var uri = new Uri(apiBase);
+        var baseDomain = uri.GetLeftPart(UriPartial.Authority);
+        return $"{baseDomain}/{url.TrimStart('/')}";
+    }
+
+}

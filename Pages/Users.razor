@@ -1,0 +1,170 @@
+@page "/users"
+@using Dotnet20Blazor.Components.Features.Users
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@attribute [Authorize]
+@inject IUserService UserService
+@inject IJSRuntime JS
+
+<div class="p-6 space-y-6">
+
+    <div class="flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-foreground">Quản lý người dùng</h1>
+        <div class="flex gap-3 items-center">
+            <Input @bind-Value="searchTerm"
+                   @bind-Value:after="HandleSearch"
+                   placeholder="Tìm kiếm tên người dùng..."
+                   Class="w-[250px]"/>
+            <Button OnClick="OpenAddDialog">
+                <Icon Size="16" Class="mr-2">
+                    <path d="M5 12h14"/>
+                    <path d="M12 5v14"/>
+                </Icon>
+                Thêm người dùng
+            </Button>
+        </div>
+    </div>
+
+
+    <div class="text-sm text-muted-foreground">
+        Hiển thị @paginatedUsers.Count / @filteredUsers.Count người dùng
+    </div>
+
+
+    @if (isLoading) {
+        <div class="flex justify-center p-8">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+    } else {
+        <UserTable Users="paginatedUsers" OnEdit="OpenEditDialog" OnDelete="HandleDelete"/>
+    }
+
+
+    @if (totalPages > 1) {
+        <div class="flex items-center justify-end mt-4">
+            <Pagination CurrentPage="page" TotalPages="totalPages" OnPageChanged="HandlePageChange"/>
+        </div>
+    }
+
+
+    <AddEditUserDialog
+        @bind-IsOpen="isDialogOpen"
+        User="editingUser"
+        IsEditMode="isEditMode"
+        IsSubmitting="isSubmitting"
+        OnSubmit="HandleSubmit"/>
+</div>
+
+@code {
+    private List<UserDto> allUsers = new();
+    private List<UserDto> filteredUsers = new();
+    private List<UserDto> paginatedUsers = new();
+
+    private int page = 1;
+    private readonly int pageSize = 10;
+    private int totalPages = 1;
+    private string searchTerm = "";
+    private bool isLoading = true;
+
+
+    private bool isDialogOpen;
+    private bool isEditMode;
+    private bool isSubmitting;
+    private UserDto editingUser = new();
+
+    protected override async Task OnInitializedAsync() {
+        await LoadData();
+    }
+
+    private async Task LoadData() {
+        isLoading = true;
+
+
+        var res = await UserService.GetAllUsers(1, 1000);
+
+        if (res.Data != null) {
+            allUsers = res.Data.Items;
+            FilterAndPaginate();
+        }
+
+        isLoading = false;
+    }
+
+    private void HandleSearch() {
+        page = 1;
+        FilterAndPaginate();
+    }
+
+    private void FilterAndPaginate() {
+        if (string.IsNullOrWhiteSpace(searchTerm)) {
+            filteredUsers = allUsers;
+        } else {
+            var q = searchTerm.ToLower().Trim();
+            filteredUsers = allUsers.Where(u =>
+                (u.FullName?.ToLower().Contains(q) ?? false) ||
+                (u.UserName?.ToLower().Contains(q) ?? false) ||
+                (u.Role?.ToLower().Contains(q) ?? false)
+            ).ToList();
+        }
+
+
+        totalPages = (int)Math.Ceiling((double)filteredUsers.Count / pageSize);
+
+        if (page > totalPages && totalPages > 0) page = totalPages;
+        if (page < 1) page = 1;
+
+        paginatedUsers = filteredUsers
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+    }
+
+    private void HandlePageChange(int newPage) {
+        page = newPage;
+        FilterAndPaginate();
+    }
+
+
+    private void OpenAddDialog() {
+        editingUser = new UserDto { Role = "Staff" };
+        isEditMode = false;
+        isDialogOpen = true;
+    }
+
+    private void OpenEditDialog(UserDto user) {
+        editingUser = new UserDto {
+            Id = user.Id,
+            UserName = user.UserName,
+            FullName = user.FullName,
+            Role = user.Role,
+            CreatedAt = user.CreatedAt
+        };
+        isEditMode = true;
+        isDialogOpen = true;
+    }
+
+    private async Task HandleSubmit() {
+        isSubmitting = true;
+        try {
+            if (isEditMode) {
+                await UserService.UpdateUser(editingUser);
+            } else {
+                await UserService.CreateUser(editingUser);
+            }
+
+            isDialogOpen = false;
+            await LoadData();
+        } catch (Exception ex) {
+            await JS.InvokeVoidAsync("alert", ex.Message);
+        } finally {
+            isSubmitting = false;
+        }
+    }
+
+    private async Task HandleDelete(UserDto user) {
+        if (await JS.InvokeAsync<bool>("confirm", $"Bạn có chắc muốn xóa người dùng {user.UserName}?")) {
+            await LoadData();
+        }
+    }
+
+}

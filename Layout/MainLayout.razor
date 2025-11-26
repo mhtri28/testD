@@ -1,16 +1,38 @@
-﻿@inherits LayoutComponentBase
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+﻿@using Dotnet20Blazor.Components.Layout
+@using Dotnet20Blazor.Utils
+@inherits LayoutComponentBase
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+<div class="min-h-screen bg-background text-foreground font-sans antialiased">
+  <AuthorizeView>
+    <Authorized>
+      @* Giao diện khi đã đăng nhập *@
+      <Sidebar Open="_isSidebarOpen"/>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
+      <Header IsSidebarOpen="_isSidebarOpen" OnToggle="ToggleSidebar"/>
+
+      <div class="@CssUtils.Cn(
+                    _isSidebarOpen ? "ml-60" : "ml-0",
+                    "pt-16 transition-all duration-200"
+                  )">
+        <main class="min-h-[calc(100vh-4rem)] py-4 px-4 transition-all duration-200">
+          @Body
+        </main>
+      </div>
+    </Authorized>
+    <NotAuthorized>
+      @* Giao diện khi chưa đăng nhập (dùng cho trang Login) *@
+      <main>
+        @Body
+      </main>
+    </NotAuthorized>
+  </AuthorizeView>
 </div>
+
+@code {
+  private bool _isSidebarOpen = true;
+
+  private void ToggleSidebar() {
+    _isSidebarOpen = !_isSidebarOpen;
+  }
+
+}

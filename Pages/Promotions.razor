@@ -1,0 +1,246 @@
+@page "/promotions"
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@using Dotnet20Blazor.Utils
+@attribute [Authorize]
+@inject IPromotionService PromotionService
+@inject IJSRuntime JS
+
+<div class="p-6 space-y-6">
+
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 class="text-2xl font-bold tracking-tight">Quản lý khuyến mãi</h1>
+        <div class="flex gap-2 w-full sm:w-auto flex-wrap">
+            <NativeSelect @bind-Value="statusFilter" @bind-Value:after="HandleSearch" Class="w-[160px]">
+                <option value="All">Tất cả trạng thái</option>
+                <option value="Active">Đang hoạt động</option>
+                <option value="Inactive">Ngưng hoạt động</option>
+            </NativeSelect>
+            <Input @bind-Value="searchTerm" @bind-Value:after="HandleSearch" Class="w-[200px]"
+                   placeholder="Tìm mã KM..."/>
+            <Button OnClick="OpenAddDialog">
+                <Icon Size="16" Class="mr-2">
+                    <path d="M5 12h14"/>
+                    <path d="M12 5v14"/>
+                </Icon>
+                Thêm mới
+            </Button>
+        </div>
+    </div>
+
+
+    <div class="rounded-md border bg-card text-card-foreground shadow-sm overflow-hidden">
+        <div class="relative w-full overflow-auto">
+            <table class="w-full caption-bottom text-sm">
+                <thead class="[&_tr]:border-b">
+                <tr class="border-b transition-colors hover:bg-muted/50">
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Mã KM</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Loại</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Giá trị</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Đơn tối thiểu</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Ngày BĐ</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Ngày KT</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Trạng thái</th>
+                    <th class="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                @if (isLoading) {
+                    <tr>
+                        <td colspan="8" class="p-4 text-center">Đang tải...</td>
+                    </tr>
+                } else if (!promotions.Any()) {
+                    <tr>
+                        <td colspan="8" class="p-4 text-center text-muted-foreground">Không có dữ liệu.</td>
+                    </tr>
+                } else {
+                    @foreach (var p in promotions) {
+                        <tr class="border-b transition-colors hover:bg-muted/50">
+                            <td class="p-4 font-bold">@p.PromoCode</td>
+                            <td class="p-4">@(p.DiscountType == "Percent" ? "Phần trăm" : "Số tiền")</td>
+                            <td class="p-4">@(p.DiscountType == "Percent" ? p.DiscountValue + "%" : p.DiscountValue.ToString("N0"))</td>
+                            <td class="p-4">@p.MinOrderAmount.ToString("N0")</td>
+                            <td class="p-4">@p.StartDate.ToString("dd/MM/yyyy")</td>
+                            <td class="p-4">@p.EndDate.ToString("dd/MM/yyyy")</td>
+                            <td class="p-4">
+                                    <span
+                                        class="@CssUtils.Cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                                                   p.Status == "Active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800")">
+                                        @(p.Status == "Active" ? "Hoạt động" : "Ngừng")
+                                    </span>
+                            </td>
+                            <td class="p-4 text-right">
+                                <Button Variant="ghost" Size="icon" OnClick="() => OpenEditDialog(p)">
+                                    <Icon Size="16">
+                                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                                    </Icon>
+                                </Button>
+                                <Button Variant="ghost" Size="icon" Class="text-destructive hover:text-destructive"
+                                        OnClick="() => DeletePromotion(p)">
+                                    <Icon Size="16">
+                                        <path d="M3 6h18"/>
+                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                    </Icon>
+                                </Button>
+                            </td>
+                        </tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-end">
+        <Pagination CurrentPage="page" TotalPages="totalPage" OnPageChanged="HandlePageChange"/>
+    </div>
+
+
+    <Dialog @bind-IsOpen="isDialogOpen" Title="@(isEditMode ? "Sửa khuyến mãi" : "Thêm khuyến mãi")" Class="max-w-2xl">
+        <EditForm Model="editingPromo" OnValidSubmit="HandleSubmit">
+            <DataAnnotationsValidator/>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+                <div class="space-y-2">
+                    <Label>Mã khuyến mãi</Label>
+                    <Input @bind-Value="editingPromo.PromoCode" placeholder="VD: SALE50"/>
+                    <ValidationMessage For="() => editingPromo.PromoCode" class="text-xs text-destructive"/>
+                </div>
+
+                <div class="space-y-2">
+                    <Label>Mô tả</Label>
+                    <Input @bind-Value="editingPromo.Description" placeholder="Giảm giá ngày lễ..."/>
+                </div>
+
+                <div class="space-y-2">
+                    <Label>Loại giảm giá</Label>
+                    <NativeSelect @bind-Value="editingPromo.DiscountType">
+                        <option value="Percent">Phần trăm (%)</option>
+                        <option value="Fixed">Số tiền cố định (VNĐ)</option>
+                    </NativeSelect>
+                </div>
+
+                <div class="space-y-2">
+                    <Label>Giá trị giảm</Label>
+                    <Input @bind-Value="editingPromo.DiscountValue" Type="number"/>
+                    <ValidationMessage For="() => editingPromo.DiscountValue" class="text-xs text-destructive"/>
+                </div>
+
+                <div class="space-y-2">
+                    <Label>Đơn hàng tối thiểu</Label>
+                    <Input @bind-Value="editingPromo.MinOrderAmount" Type="number"/>
+                </div>
+
+                <div class="space-y-2">
+                    <Label>Giới hạn sử dụng</Label>
+                    <Input @bind-Value="editingPromo.UsageLimit" Type="number"/>
+                </div>
+
+                <div class="space-y-2">
+                    <Label>Ngày bắt đầu</Label>
+                    <Input @bind-Value="editingPromo.StartDate" Type="date"/>
+                </div>
+
+                <div class="space-y-2">
+                    <Label>Ngày kết thúc</Label>
+                    <Input @bind-Value="editingPromo.EndDate" Type="date"/>
+                </div>
+
+                <div class="space-y-2">
+                    <Label>Trạng thái</Label>
+                    <NativeSelect @bind-Value="editingPromo.Status">
+                        <option value="Active">Đang hoạt động</option>
+                        <option value="Inactive">Ngừng hoạt động</option>
+                    </NativeSelect>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <Button Type="button" Variant="outline" OnClick="() => isDialogOpen = false">Hủy</Button>
+                <Button Type="submit" IsLoading="isSubmitting">Lưu</Button>
+            </div>
+        </EditForm>
+    </Dialog>
+</div>
+
+@code {
+    private List<PromotionDto> promotions = new();
+    private int page = 1;
+    private readonly int pageSize = 10;
+    private int totalPage = 1;
+    private string searchTerm = "";
+    private string statusFilter = "All";
+
+    private bool isLoading;
+    private bool isDialogOpen, isEditMode, isSubmitting;
+
+    private PromotionDto editingPromo = new();
+
+    protected override async Task OnInitializedAsync() {
+        await LoadData();
+    }
+
+    private async Task LoadData() {
+        isLoading = true;
+        var result = await PromotionService.GetPromotions(page, pageSize, searchTerm, statusFilter);
+        promotions = result.Data ?? new List<PromotionDto>();
+        if (result.Meta != null) totalPage = result.Meta.TotalPage;
+        isLoading = false;
+    }
+
+    private async Task HandleSearch() {
+        page = 1;
+        await LoadData();
+    }
+
+    private async Task HandlePageChange(int p) {
+        page = p;
+        await LoadData();
+    }
+
+    private void OpenAddDialog() {
+        editingPromo = new PromotionDto {
+            StartDate = DateTime.Now,
+            EndDate = DateTime.Now.AddDays(7),
+            UsageLimit = 100
+        };
+        isEditMode = false;
+        isDialogOpen = true;
+    }
+
+    private void OpenEditDialog(PromotionDto p) {
+        editingPromo = new PromotionDto {
+            Id = p.Id, PromoCode = p.PromoCode, Description = p.Description,
+            DiscountType = p.DiscountType, DiscountValue = p.DiscountValue,
+            MinOrderAmount = p.MinOrderAmount, UsageLimit = p.UsageLimit,
+            StartDate = p.StartDate, EndDate = p.EndDate, Status = p.Status,
+            UsedCount = p.UsedCount
+        };
+        isEditMode = true;
+        isDialogOpen = true;
+    }
+
+    private async Task HandleSubmit() {
+        if (editingPromo.EndDate < editingPromo.StartDate) {
+            await JS.InvokeVoidAsync("alert", "Ngày kết thúc phải sau ngày bắt đầu!");
+            return;
+        }
+
+        isSubmitting = true;
+        if (isEditMode) await PromotionService.UpdatePromotion(editingPromo);
+        else await PromotionService.CreatePromotion(editingPromo);
+
+        isDialogOpen = false;
+        isSubmitting = false;
+        await LoadData();
+    }
+
+    private async Task DeletePromotion(PromotionDto p) {
+        if (await JS.InvokeAsync<bool>("confirm", $"Xóa khuyến mãi {p.PromoCode}?")) {
+            await PromotionService.DeletePromotion(p.Id);
+            await LoadData();
+        }
+    }
+
+}

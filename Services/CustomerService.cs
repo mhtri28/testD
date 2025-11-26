@@ -1,0 +1,57 @@
+﻿using System.Net.Http.Json;
+using Dotnet20Blazor.Models;
+
+namespace Dotnet20Blazor.Services;
+
+public interface ICustomerService {
+  Task<ApiResponse<List<CustomerDto>>> GetAllCustomers(int page, int pageSize, string searchTerm = "");
+  Task<string> CreateCustomer(CustomerDto customer);
+  Task<string> UpdateCustomer(CustomerDto customer);
+  Task<string> DeleteCustomer(string id);
+}
+
+public class CustomerService : ICustomerService {
+  private readonly HttpClient _http;
+
+  public CustomerService(HttpClient http) {
+    _http = http;
+  }
+
+  public async Task<ApiResponse<List<CustomerDto>>> GetAllCustomers(int page, int pageSize, string searchTerm = "") {
+    var url = $"customer?page={page}&pageSize={pageSize}";
+    if (!string.IsNullOrEmpty(searchTerm)) {
+      url += $"&searchTerm={searchTerm}";
+    }
+
+    var response = await _http.GetFromJsonAsync<ApiResponse<List<CustomerDto>>>(url);
+    return response ?? new ApiResponse<List<CustomerDto>>();
+  }
+
+  public async Task<string> CreateCustomer(CustomerDto customer) {
+    var response = await _http.PostAsJsonAsync("customer", customer);
+
+    if (response.IsSuccessStatusCode) {
+      return "Thêm thành công";
+    }
+
+    return "Lỗi khi thêm";
+  }
+
+  public async Task<string> UpdateCustomer(CustomerDto customer) {
+    var response = await _http.PutAsJsonAsync($"customer/{customer.Id}", customer);
+    if (response.IsSuccessStatusCode) {
+      return "Cập nhật thành công";
+    }
+
+    return "Lỗi cập nhật";
+  }
+
+  public async Task<string> DeleteCustomer(string id) {
+    var response = await _http.DeleteAsync($"customer/{id}");
+    if (response.IsSuccessStatusCode) {
+      return "Xóa thành công";
+    }
+
+    return "Lỗi xóa";
+  }
+}

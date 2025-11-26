@@ -1,0 +1,287 @@
+﻿@page "/products"
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@attribute [Authorize]
+@inject IProductService ProductService
+@inject ICategoryService CategoryService
+@inject ISupplierService SupplierService
+@inject IExternalService ExternalService
+@inject IConfiguration Config
+@inject IJSRuntime JS
+
+<div class="p-6 space-y-6">
+
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 class="text-2xl font-bold tracking-tight">Quản lý sản phẩm</h1>
+        <div class="flex gap-2 w-full sm:w-auto">
+            <Input @bind-Value="searchTerm" @bind-Value:after="HandleSearch" Class="max-w-xs"
+                   placeholder="Tìm sản phẩm, barcode..."/>
+            <Button OnClick="OpenAddDialog">
+                <Icon Size="16" Class="mr-2">
+                    <path d="M5 12h14"/>
+                    <path d="M12 5v14"/>
+                </Icon>
+                Thêm mới
+            </Button>
+        </div>
+    </div>
+
+
+    <div class="rounded-md border bg-card text-card-foreground shadow-sm overflow-hidden">
+        <div class="relative w-full overflow-auto">
+            <table class="w-full caption-bottom text-sm">
+                <thead class="[&_tr]:border-b">
+                <tr class="border-b transition-colors hover:bg-muted/50">
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground w-[80px]">Ảnh</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Tên sản phẩm</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Barcode</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Giá</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Đơn vị</th>
+                    <th class="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                @if (isLoading) {
+                    <tr>
+                        <td colspan="6" class="p-4 text-center">Đang tải...</td>
+                    </tr>
+                } else if (!products.Any()) {
+                    <tr>
+                        <td colspan="6" class="p-4 text-center text-muted-foreground">Không có sản phẩm nào.</td>
+                    </tr>
+                } else {
+                    @foreach (var p in products) {
+                        <tr class="border-b transition-colors hover:bg-muted/50">
+                            <td class="p-4">
+                                <div class="h-10 w-10 overflow-hidden rounded-md border bg-muted">
+                                    <img src="@GetFullImageUrl(p.Url)" alt="@p.ProductName"
+                                         class="h-full w-full object-cover" onerror="this.style.display='none'"/>
+                                </div>
+                            </td>
+                            <td class="p-4 font-medium">@p.ProductName</td>
+                            <td class="p-4">@p.Barcode</td>
+                            <td class="p-4">@p.Price.ToString("N0") đ</td>
+                            <td class="p-4">@p.Unit</td>
+                            <td class="p-4 text-right">
+                                <Button Variant="ghost" Size="icon" OnClick="() => OpenEditDialog(p)">
+                                    <Icon Size="16">
+                                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                                    </Icon>
+                                </Button>
+                                <Button Variant="ghost" Size="icon" Class="text-destructive hover:text-destructive"
+                                        OnClick="() => DeleteProduct(p)">
+                                    <Icon Size="16">
+                                        <path d="M3 6h18"/>
+                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                    </Icon>
+                                </Button>
+                            </td>
+                        </tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-end">
+        <Pagination CurrentPage="page" TotalPages="totalPage" OnPageChanged="HandlePageChange"/>
+    </div>
+
+
+    <Dialog @bind-IsOpen="isDialogOpen" Title="@(isEditMode ? "Sửa sản phẩm" : "Thêm sản phẩm")" Class="max-w-2xl">
+        <EditForm Model="editingProduct" OnValidSubmit="HandleSubmit">
+            <DataAnnotationsValidator/>
+
+            <div class="grid gap-4 py-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <Label>Danh mục</Label>
+                        <NativeSelect @bind-Value="editingProduct.CategoryId">
+                            <option value="">-- Chọn danh mục --</option>
+                            @foreach (var c in categories) {
+                                <option value="@c.Id">@c.CategoryName</option>
+                            }
+                        </NativeSelect>
+                        <ValidationMessage For="() => editingProduct.CategoryId" class="text-xs text-destructive"/>
+                    </div>
+                    <div class="space-y-2">
+                        <Label>Nhà cung cấp</Label>
+                        <NativeSelect @bind-Value="editingProduct.SupplierId">
+                            <option value="">-- Chọn NCC --</option>
+                            @foreach (var s in suppliers) {
+                                <option value="@s.Id">@s.Name</option>
+                            }
+                        </NativeSelect>
+                        <ValidationMessage For="() => editingProduct.SupplierId" class="text-xs text-destructive"/>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <Label>Tên sản phẩm</Label>
+                    <Input @bind-Value="editingProduct.ProductName"/>
+                    <ValidationMessage For="() => editingProduct.ProductName" class="text-xs text-destructive"/>
+                </div>
+
+
+                <div class="space-y-2">
+                    <Label>Ảnh sản phẩm</Label>
+                    <div class="flex items-start gap-4">
+                        <div class="flex-1 space-y-2">
+                            <Input @bind-Value="editingProduct.Url" placeholder="Link ảnh hoặc upload..."/>
+                            <InputFile OnChange="HandleFileSelected"
+                                       class="text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"/>
+                            @if (isUploading) {
+                                <span class="text-xs text-muted-foreground">Đang tải ảnh lên...</span>
+                            }
+                        </div>
+                        <div class="h-24 w-24 rounded-md border bg-muted overflow-hidden flex-shrink-0">
+                            @if (!string.IsNullOrEmpty(editingProduct.Url)) {
+                                <img src="@GetFullImageUrl(editingProduct.Url)" class="h-full w-full object-cover"/>
+                            } else {
+                                <div class="flex h-full items-center justify-center text-xs text-muted-foreground">No
+                                    Image
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="space-y-2">
+                        <Label>Giá</Label>
+                        <Input @bind-Value="editingProduct.Price" Type="number"/>
+                        <ValidationMessage For="() => editingProduct.Price" class="text-xs text-destructive"/>
+                    </div>
+                    <div class="space-y-2">
+                        <Label>Đơn vị</Label>
+                        <Input @bind-Value="editingProduct.Unit" placeholder="Cái, Hộp..."/>
+                        <ValidationMessage For="() => editingProduct.Unit" class="text-xs text-destructive"/>
+                    </div>
+                    <div class="space-y-2">
+                        <Label>Barcode</Label>
+                        <Input @bind-Value="editingProduct.Barcode"/>
+                        <ValidationMessage For="() => editingProduct.Barcode" class="text-xs text-destructive"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <Button Type="button" Variant="outline" OnClick="() => isDialogOpen = false">Hủy</Button>
+                <Button Type="submit" IsLoading="isSubmitting" disabled="@isUploading">Lưu</Button>
+            </div>
+        </EditForm>
+    </Dialog>
+</div>
+
+@code {
+
+
+    private List<ProductDto> products = new();
+    private List<CategoryDto> categories = new();
+    private List<SupplierDto> suppliers = new();
+
+
+    private int page = 1;
+    private readonly int pageSize = 10;
+    private int totalPage = 1;
+    private string searchTerm = "";
+
+
+    private bool isLoading;
+    private bool isDialogOpen;
+    private bool isEditMode;
+    private bool isSubmitting;
+    private bool isUploading;
+
+
+    private ProductDto editingProduct = new();
+
+    protected override async Task OnInitializedAsync() {
+        var taskCats = CategoryService.GetCategories(1, 100);
+        var taskSups = SupplierService.GetAllSuppliers(1, 100);
+        await Task.WhenAll(taskCats, taskSups);
+
+        categories = (await taskCats).Data ?? new List<CategoryDto>();
+        suppliers = (await taskSups).Data ?? new List<SupplierDto>();
+
+        await LoadData();
+    }
+
+    private async Task LoadData() {
+        isLoading = true;
+        var result = await ProductService.GetProducts(page, pageSize, searchTerm);
+        products = result.Data ?? new List<ProductDto>();
+        if (result.Meta != null) totalPage = result.Meta.TotalPage;
+        isLoading = false;
+    }
+
+    private async Task HandleSearch() {
+        page = 1;
+        await LoadData();
+    }
+
+    private async Task HandlePageChange(int p) {
+        page = p;
+        await LoadData();
+    }
+
+
+    private void OpenAddDialog() {
+        editingProduct = new ProductDto { CategoryId = categories.FirstOrDefault()?.Id ?? "", SupplierId = suppliers.FirstOrDefault()?.Id ?? "" };
+        isEditMode = false;
+        isDialogOpen = true;
+    }
+
+    private void OpenEditDialog(ProductDto p) {
+        editingProduct = new ProductDto {
+            Id = p.Id, ProductName = p.ProductName, CategoryId = p.CategoryId, SupplierId = p.SupplierId,
+            Price = p.Price, Unit = p.Unit, Barcode = p.Barcode, Url = p.Url
+        };
+        isEditMode = true;
+        isDialogOpen = true;
+    }
+
+
+    private async Task HandleFileSelected(InputFileChangeEventArgs e) {
+        var file = e.File;
+        if (file != null) {
+            isUploading = true;
+            try {
+                var url = await ExternalService.UploadImage(file);
+                editingProduct.Url = url;
+            } catch (Exception ex) {
+                await JS.InvokeVoidAsync("alert", "Upload ảnh lỗi: " + ex.Message);
+            } finally {
+                isUploading = false;
+            }
+        }
+    }
+
+    private string GetFullImageUrl(string? url) {
+        if (string.IsNullOrEmpty(url)) return "";
+        if (url.StartsWith("http")) return url;
+
+        var apiBase = Config["ApiBaseUrl"] ?? "http://localhost:5181/api";
+        var baseUrl = new Uri(apiBase).GetLeftPart(UriPartial.Authority);
+        return $"{baseUrl}/{url.TrimStart('/')}";
+    }
+
+    private async Task HandleSubmit() {
+        isSubmitting = true;
+        if (isEditMode) await ProductService.UpdateProduct(editingProduct);
+        else await ProductService.CreateProduct(editingProduct);
+        isDialogOpen = false;
+        isSubmitting = false;
+        await LoadData();
+    }
+
+    private async Task DeleteProduct(ProductDto p) {
+        if (await JS.InvokeAsync<bool>("confirm", $"Xóa sản phẩm {p.ProductName}?")) {
+            await ProductService.DeleteProduct(p.Id);
+            await LoadData();
+        }
+    }
+
+}
