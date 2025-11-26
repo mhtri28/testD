@@ -26,41 +26,41 @@
         </button>
     </div>
 
-    <AuthorizeView>
-        <Authorized>
-            <div class="relative ml-auto flex items-center gap-2">
-                <button @onclick="ToggleUserMenu"
-                        class="flex items-center gap-2 rounded-full px-3 py-1.5 hover:bg-accent transition border border-border">
-                    <span class="font-medium truncate max-w-[140px]">@context.User.Identity?.Name</span>
-                    <Icon Size="20">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                    </Icon>
-                </button>
+    @if (!string.IsNullOrEmpty(userName))
+    {
+        <div class="relative ml-auto flex items-center gap-2">
+            <button @onclick="ToggleUserMenu"
+                    class="flex items-center gap-2 rounded-full px-3 py-1.5 hover:bg-accent transition border border-border">
+                <span class="font-medium truncate max-w-[140px]">@userName</span>
+                <Icon Size="20">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </Icon>
+            </button>
 
-                @if (showUserMenu) {
-                    <div
-                        class="absolute right-0 top-full mt-2 w-48 rounded-md border bg-popover p-1 text-popover-foreground shadow-md z-50">
-                        <div class="px-2 py-1.5 text-sm font-semibold">Tài khoản</div>
-                        <div class="h-px bg-muted my-1"></div>
-                        <a href="/profile" @onclick="() => showUserMenu = false"
-                           class="relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground">
-                            Thông tin tài khoản
-                        </a>
-                        <div class="h-px bg-muted my-1"></div>
-                        <button @onclick="HandleLogout"
-                                class="w-full relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground text-left">
-                            Đăng xuất
-                        </button>
-                    </div>
-                }
-            </div>
+            @if (showUserMenu)
+            {
+                <div class="absolute right-0 top-full mt-2 w-48 rounded-md border bg-popover p-1 text-popover-foreground shadow-md z-50">
+                    <div class="px-2 py-1.5 text-sm font-semibold">Tài khoản</div>
+                    <div class="h-px bg-muted my-1"></div>
+                    <a href="/profile" @onclick="() => showUserMenu = false"
+                       class="relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground">
+                        Thông tin tài khoản
+                    </a>
+                    <div class="h-px bg-muted my-1"></div>
+                    <button @onclick="HandleLogout"
+                            class="w-full relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground text-left">
+                        Đăng xuất
+                    </button>
+                </div>
+            }
 
-            @if (showUserMenu) {
+            @if (showUserMenu)
+            {
                 <div class="fixed inset-0 z-40" @onclick="() => showUserMenu = false"></div>
             }
-        </Authorized>
-    </AuthorizeView>
+        </div>
+    }
 </header>
 
 @code {
@@ -68,14 +68,32 @@
     [Parameter] public EventCallback OnToggle { get; set; }
 
     private bool showUserMenu;
+    private string userName = "";
 
-    private void ToggleUserMenu() {
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var profile = await AuthService.GetProfile();
+            if (profile != null)
+            {
+                userName = profile.FullName;
+            }
+        }
+        catch
+        {
+            userName = "Người dùng";
+        }
+    }
+
+    private void ToggleUserMenu()
+    {
         showUserMenu = !showUserMenu;
     }
 
-    private async Task HandleLogout() {
+    private async Task HandleLogout()
+    {
         await AuthService.Logout();
-        Navigation.NavigateTo("/login");
+        Navigation.NavigateTo("/");
     }
-
 }

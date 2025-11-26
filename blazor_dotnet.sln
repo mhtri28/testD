@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dotnet20Blazor", "Dotnet20Blazor.csproj", "{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {2F5D1B0E-2207-492B-98C7-734D3EB55794}
+	EndGlobalSection
+EndGlobal

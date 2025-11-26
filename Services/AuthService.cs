@@ -23,7 +23,7 @@ public class AuthService(
 
     if (!response.IsSuccessStatusCode) {
       var errorContent = await response.Content.ReadAsStringAsync();
-      throw new Exception($"Đăng nhập thất bại: {errorContent}");
+      throw new Exception($"Đăng nhập thất bại: Sai tài khoản hoặc mật khẩu");
     }
 
     var result = await response.Content.ReadFromJsonAsync<ApiResponse<TokenDto>>();

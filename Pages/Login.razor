@@ -1,6 +1,7 @@
-﻿@page "/login"
+﻿@page "/"
 @using Dotnet20Blazor.Models
 @using Dotnet20Blazor.Services
+@inject AuthenticationStateProvider AuthStateProvider
 @inject IAuthService AuthService
 @inject NavigationManager Navigation
 
@@ -25,10 +26,10 @@
                     <Label>Tên đăng nhập</Label>
                     <div class="relative flex items-center">
                         <Icon Class="absolute left-3 h-4 w-4 text-muted-foreground">
-                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-                            <circle cx="12" cy="7" r="4"/>
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
                         </Icon>
-                        <Input @bind-Value="loginModel.UserName" Class="pl-10" placeholder="Nhập tên đăng nhập"/>
+                        <Input @bind-Value="loginModel.UserName" Class="pl-10" placeholder="Nhập tên đăng nhập" />
                     </div>
                 </div>
 
@@ -36,25 +37,28 @@
                     <Label>Mật khẩu</Label>
                     <div class="relative flex items-center">
                         <Icon Class="absolute left-3 h-4 w-4 text-muted-foreground">
-                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                         </Icon>
-                        <Input @bind-Value="loginModel.Password" Type="password" Class="pl-10" placeholder="••••••••"/>
+                        <Input @bind-Value="loginModel.Password" Type="password" Class="pl-10" placeholder="••••••••" />
                     </div>
                 </div>
 
-                @if (!string.IsNullOrEmpty(errorMessage)) {
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
                     <div class="text-sm text-destructive font-medium">
                         @errorMessage
                     </div>
                 }
 
                 <Button Class="w-full bg-gradient-to-r from-primary to-blue-600 hover:from-blue-600 hover:to-primary"
-                        OnClick="HandleLogin"
-                        IsLoading="isLoading">
-                    @if (isLoading) {
+                    OnClick="HandleLogin" IsLoading="isLoading">
+                    @if (isLoading)
+                    {
                         <span>Đang đăng nhập...</span>
-                    } else {
+                    }
+                    else
+                    {
                         <span>Đăng nhập</span>
                     }
                 </Button>
@@ -68,15 +72,33 @@
     private bool isLoading;
     private string errorMessage = "";
 
-    private async Task HandleLogin() {
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity is not null && user.Identity.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/dashboard", forceLoad: true);
+        }
+    }
+
+
+    private async Task HandleLogin()
+    {
         isLoading = true;
         errorMessage = "";
-        try {
+        try
+        {
             await AuthService.Login(loginModel);
             Navigation.NavigateTo("/dashboard");
-        } catch (Exception ex) {
+        }
+        catch (Exception ex)
+        {
             errorMessage = ex.Message;
-        } finally {
+        }
+        finally
+        {
             isLoading = false;
         }
     }
