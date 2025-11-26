@@ -20,7 +20,7 @@ public class CustomerService : ICustomerService {
   public async Task<ApiResponse<List<CustomerDto>>> GetAllCustomers(int page, int pageSize, string searchTerm = "") {
     var url = $"customer?page={page}&pageSize={pageSize}";
     if (!string.IsNullOrEmpty(searchTerm)) {
-      url += $"&searchTerm={searchTerm}";
+      url += $"&search={searchTerm}";
     }
 
     var response = await _http.GetFromJsonAsync<ApiResponse<List<CustomerDto>>>(url);
