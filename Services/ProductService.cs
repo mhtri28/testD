@@ -5,7 +5,7 @@ namespace Dotnet20Blazor.Services;
 
 public interface IProductService {
   Task<ApiResponse<List<ProductDto>>> GetProducts(int page, int pageSize, string searchTerm = "",
-    string categoryId = "");
+    string categoryId = "", decimal? minPrice = null, decimal? maxPrice = null, string unit = "");
 
   Task<string> CreateProduct(ProductDto product);
   Task<string> UpdateProduct(ProductDto product);
@@ -20,7 +20,7 @@ public class ProductService : IProductService {
   }
 
   public async Task<ApiResponse<List<ProductDto>>> GetProducts(int page, int pageSize, string searchTerm = "",
-    string categoryId = "") {
+    string categoryId = "", decimal? minPrice = null, decimal? maxPrice = null, string unit = "") {
     var url = $"product?page={page}&pageSize={pageSize}";
     if (!string.IsNullOrEmpty(searchTerm)) {
       url += $"&searchTerm={searchTerm}";
@@ -28,6 +28,18 @@ public class ProductService : IProductService {
 
     if (!string.IsNullOrEmpty(categoryId) && categoryId != "All") {
       url += $"&categoryId={categoryId}";
+    }
+
+    if (minPrice.HasValue) {
+      url += $"&minPrice={minPrice.Value}";
+    }
+
+    if (maxPrice.HasValue) {
+      url += $"&maxPrice={maxPrice.Value}";
+    }
+
+    if (!string.IsNullOrEmpty(unit)) {
+      url += $"&unit={unit}";
     }
 
     var response = await _http.GetFromJsonAsync<ApiResponse<List<ProductDto>>>(url);
