@@ -1,7 +1,6 @@
 @using Dotnet20Blazor.State
 @implements IDisposable
 @inject PosState PosState
-@inject IJSRuntime JS
 
 <div class="flex flex-col h-full bg-white dark:bg-card">
 
@@ -163,10 +162,8 @@
         }
     }
 
-    private async Task ClearCart() {
-        if (await JS.InvokeAsync<bool>("confirm", "Bạn có chắc muốn xóa hết giỏ hàng?")) {
-            PosState.ClearCart();
-        }
+    private void ClearCart() {
+        PosState.ClearCart();
     }
 
 }

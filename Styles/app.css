@@ -120,3 +120,108 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Toast Styles */
+.blazored-toast-container {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 9999 !important;
+    pointer-events: none;
+}
+
+.blazored-toast {
+    @apply p-4 mb-3 rounded-lg shadow-lg max-w-sm w-full bg-white;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.blazored-toast-icon {
+    @apply mr-3 flex-shrink-0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.blazored-toast-message {
+    @apply text-sm font-medium flex-1;
+    color: #1f2937;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+}
+
+.blazored-toast-close-button {
+    @apply ml-3 flex-shrink-0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    color: #6b7280;
+}
+
+.blazored-toast-close-button:hover {
+    color: #1f2937;
+}
+
+.blazored-toast-container {
+    z-index: 9999 !important;
+}
+
+.toast-success {
+    @apply border-l-4 border-green-500 bg-white shadow-lg rounded-lg;
+}
+
+.toast-success .blazored-toast-icon {
+    @apply text-green-500;
+}
+
+.toast-error {
+    @apply border-l-4 border-red-500 bg-white shadow-lg rounded-lg;
+}
+
+.toast-error .blazored-toast-icon {
+    @apply text-red-500;
+}
+
+.toast-info {
+    @apply border-l-4 border-blue-500 bg-white shadow-lg rounded-lg;
+}
+
+.toast-info .blazored-toast-icon {
+    @apply text-blue-500;
+}
+
+.toast-warning {
+    @apply border-l-4 border-yellow-500 bg-white shadow-lg rounded-lg;
+}
+
+.toast-warning .blazored-toast-icon {
+    @apply text-yellow-500;
+}
+
+.blazored-toast-message {
+    @apply text-sm font-medium text-foreground;
+}
+
+.blazored-toast-close-button {
+    @apply text-muted-foreground hover:text-foreground transition-colors;
+}

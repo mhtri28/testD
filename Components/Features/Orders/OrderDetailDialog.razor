@@ -2,7 +2,7 @@
 @using Dotnet20Blazor.Services
 @using Dotnet20Blazor.Utils
 @inject IOrderService OrderService
-@inject IJSRuntime JS
+@inject IToastService ToastService
 
 <Dialog @bind-IsOpen="IsOpen" Title="Chi tiết đơn hàng" Class="max-w-3xl">
     @if (Order == null) {
@@ -115,17 +115,27 @@
 
     private async Task ApplyPromo() {
         if (string.IsNullOrWhiteSpace(promoCodeInput) || Order == null) return;
-        await OrderService.ApplyPromotion(Order.Id, promoCodeInput);
-        await ReloadOrder();
-        await OnChange.InvokeAsync();
+        try {
+            await OrderService.ApplyPromotion(Order.Id, promoCodeInput);
+            ToastService.ShowSuccess("Áp dụng mã khuyến mãi thành công");
+            await ReloadOrder();
+            await OnChange.InvokeAsync();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
     }
 
     private async Task RemovePromo() {
         if (Order == null) return;
-        if (await JS.InvokeAsync<bool>("confirm", "Xóa mã khuyến mãi?")) {
+        try {
             await OrderService.RemovePromotion(Order.Id);
+            ToastService.ShowSuccess("Xóa mã khuyến mãi thành công");
             await ReloadOrder();
             await OnChange.InvokeAsync();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
         }
     }
 

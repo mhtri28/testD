@@ -4,7 +4,7 @@
 @using Dotnet20Blazor.Services
 @attribute [Authorize]
 @inject IOrderService OrderService
-@inject IJSRuntime JS
+@inject IToastService ToastService
 
 <div class="p-6 space-y-6">
 
@@ -32,6 +32,7 @@
             </div>
 
             <Button Variant="outline" OnClick="ResetFilter">Đặt lại</Button>
+            <Button Variant="outline" OnClick="TestDialog">Test Dialog</Button>
         </div>
     </div>
 
@@ -117,6 +118,30 @@
 
 
     <OrderDetailDialog @bind-IsOpen="isDetailOpen" Order="selectedOrder" OnChange="LoadData"/>
+
+    <ConfirmDialog @bind-IsOpen="isConfirmPaidOpen"
+                   Title="Xác nhận thanh toán"
+                   Message="Xác nhận đơn hàng đã thanh toán?"
+                   ConfirmText="Xác nhận"
+                   CancelText="Hủy"
+                   OnConfirm="ConfirmMarkPaid"
+                   IsProcessing="isMarkingPaid" />
+
+    <ConfirmDialog @bind-IsOpen="isConfirmCancelOpen"
+                   Title="Hủy đơn hàng"
+                   Message="Bạn có chắc chắn muốn hủy đơn hàng này?"
+                   ConfirmText="Hủy đơn"
+                   CancelText="Không"
+                   OnConfirm="ConfirmCancel"
+                   IsProcessing="isCanceling" />
+
+    <ConfirmDialog @bind-IsOpen="isTestDialogOpen"
+                   Title="Test Dialog"
+                   Message="Dialog hoạt động tốt! Bạn có muốn tiếp tục?"
+                   ConfirmText="Có"
+                   CancelText="Không"
+                   OnConfirm="HandleTestConfirm"
+                   IsProcessing="false" />
 </div>
 
 @code {
@@ -136,6 +161,12 @@
 
     private bool isDetailOpen;
     private OrderDto? selectedOrder;
+    private bool isConfirmPaidOpen;
+    private bool isConfirmCancelOpen;
+    private OrderDto? processingOrder;
+    private bool isMarkingPaid;
+    private bool isCanceling;
+    private bool isTestDialogOpen;
 
     protected override async Task OnInitializedAsync() {
         await LoadData();
@@ -177,17 +208,51 @@
         isDetailOpen = true;
     }
 
-    private async Task MarkPaid(OrderDto order) {
-        if (await JS.InvokeAsync<bool>("confirm", "Xác nhận đơn hàng đã thanh toán?")) {
-            await OrderService.MarkAsPaid(order.Id);
+    private void MarkPaid(OrderDto order) {
+        processingOrder = order;
+        isConfirmPaidOpen = true;
+    }
+
+    private async Task ConfirmMarkPaid() {
+        if (processingOrder == null) return;
+        
+        isMarkingPaid = true;
+        try {
+            await OrderService.MarkAsPaid(processingOrder.Id);
+            ToastService.ShowSuccess("Đã xác nhận đơn hàng thanh toán thành công");
+            isConfirmPaidOpen = false;
             await LoadData();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
+        finally {
+            isMarkingPaid = false;
+            processingOrder = null;
         }
     }
 
-    private async Task Cancel(OrderDto order) {
-        if (await JS.InvokeAsync<bool>("confirm", "Bạn có chắc chắn muốn hủy đơn hàng này?")) {
-            await OrderService.CancelOrder(order.Id);
+    private void Cancel(OrderDto order) {
+        processingOrder = order;
+        isConfirmCancelOpen = true;
+    }
+
+    private async Task ConfirmCancel() {
+        if (processingOrder == null) return;
+        
+        isCanceling = true;
+        try {
+            await OrderService.CancelOrder(processingOrder.Id);
+            ToastService.ShowSuccess("Đã hủy đơn hàng thành công");
+            isConfirmCancelOpen = false;
             await LoadData();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
+        finally {
+            isCanceling = false;
+            processingOrder = null;
         }
     }
 
@@ -199,5 +264,15 @@
             _ => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-800"
         };
     }
+
+    private void TestDialog() {
+        isTestDialogOpen = true;
+    }
+
+    private async Task HandleTestConfirm() {
+        ToastService.ShowSuccess("Dialog hoạt động tốt!");
+        isTestDialogOpen = false;
+    }
+}    }
 
 }

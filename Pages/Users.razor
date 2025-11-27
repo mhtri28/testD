@@ -4,7 +4,7 @@
 @using Dotnet20Blazor.Services
 @attribute [Authorize]
 @inject IUserService UserService
-@inject IJSRuntime JS
+@inject IToastService ToastService
 
 <div class="p-6 space-y-6">
 
@@ -62,6 +62,14 @@
         IsEditMode="isEditMode"
         IsSubmitting="isSubmitting"
         OnSubmit="HandleSubmit"/>
+
+    <ConfirmDialog @bind-IsOpen="isConfirmDeleteOpen"
+                   Title="Xóa người dùng"
+                   Message="@($"Bạn có chắc chắn muốn xóa người dùng {deletingUser?.UserName}?")"
+                   ConfirmText="Xóa"
+                   CancelText="Hủy"
+                   OnConfirm="ConfirmDeleteUser"
+                   IsProcessing="isDeleting" />
 </div>
 
 @code {
@@ -80,6 +88,9 @@
     private bool isEditMode;
     private bool isSubmitting;
     private UserDto editingUser = new();
+    private bool isConfirmDeleteOpen;
+    private UserDto? deletingUser;
+    private bool isDeleting;
 
     protected override async Task OnInitializedAsync() {
         await LoadData();
@@ -157,29 +168,48 @@
         try {
             if (isEditMode) {
                 await UserService.UpdateUser(editingUser);
+                ToastService.ShowSuccess("Cập nhật người dùng thành công");
             } else {
                 await UserService.CreateUser(editingUser);
+                ToastService.ShowSuccess("Thêm người dùng thành công");
             }
 
             isDialogOpen = false;
             await LoadData();
         } catch (Exception ex) {
-            await JS.InvokeVoidAsync("alert", ex.Message);
+            ToastService.ShowError(ex.Message);
         } finally {
             isSubmitting = false;
         }
     }
 
-    private async Task HandleDelete(UserDto user) {
-        if (await JS.InvokeAsync<bool>("confirm", $"Bạn có chắc muốn xóa người dùng {user.UserName}?")) {
+    private void HandleDelete(UserDto user) {
+        deletingUser = user;
+        isConfirmDeleteOpen = true;
+    }
+
+    private async Task ConfirmDeleteUser() {
+        if (deletingUser == null) return;
+        
+        isDeleting = true;
+        try {
+            ToastService.ShowSuccess($"Xóa người dùng {deletingUser.UserName} thành công");
+            isConfirmDeleteOpen = false;
             await LoadData();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
+        finally {
+            isDeleting = false;
+            deletingUser = null;
         }
     }
 
     private async Task HandleRefresh() {
-    searchTerm = "";
-    page = 1;
-    await LoadData();
-}
+        searchTerm = "";
+        page = 1;
+        await LoadData();
+    }
 
 }

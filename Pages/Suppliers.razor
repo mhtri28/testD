@@ -3,7 +3,7 @@
 @using Dotnet20Blazor.Services
 @attribute [Authorize]
 @inject ISupplierService SupplierService
-@inject IJSRuntime JS
+@inject IToastService ToastService
 
 <div class="p-6 space-y-6">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -114,6 +114,14 @@
             </div>
         </EditForm>
     </Dialog>
+
+    <ConfirmDialog @bind-IsOpen="isConfirmDeleteOpen"
+                   Title="Xóa nhà cung cấp"
+                   Message="@($"Bạn có chắc chắn muốn xóa {deletingSupplier?.Name}?")"
+                   ConfirmText="Xóa"
+                   CancelText="Hủy"
+                   OnConfirm="ConfirmDelete"
+                   IsProcessing="isDeleting" />
 </div>
 
 @code {
@@ -124,6 +132,9 @@
     private string searchTerm = "";
     private bool isLoading, isDialogOpen, isEditMode, isSubmitting;
     private SupplierDto editingSupplier = new();
+    private bool isConfirmDeleteOpen;
+    private SupplierDto? deletingSupplier;
+    private bool isDeleting;
 
     protected override async Task OnInitializedAsync() {
         await LoadData();
@@ -161,17 +172,47 @@
 
     private async Task HandleSubmit() {
         isSubmitting = true;
-        if (isEditMode) await SupplierService.UpdateSupplier(editingSupplier);
-        else await SupplierService.CreateSupplier(editingSupplier);
-        isDialogOpen = false;
-        isSubmitting = false;
-        await LoadData();
+        try {
+            if (isEditMode) {
+                await SupplierService.UpdateSupplier(editingSupplier);
+                ToastService.ShowSuccess("Cập nhật nhà cung cấp thành công");
+            }
+            else {
+                await SupplierService.CreateSupplier(editingSupplier);
+                ToastService.ShowSuccess("Thêm nhà cung cấp thành công");
+            }
+            isDialogOpen = false;
+            await LoadData();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
+        finally {
+            isSubmitting = false;
+        }
     }
 
-    private async Task DeleteSupplier(SupplierDto s) {
-        if (await JS.InvokeAsync<bool>("confirm", $"Xóa {s.Name}?")) {
-            await SupplierService.DeleteSupplier(s.Id);
+    private void DeleteSupplier(SupplierDto s) {
+        deletingSupplier = s;
+        isConfirmDeleteOpen = true;
+    }
+
+    private async Task ConfirmDelete() {
+        if (deletingSupplier == null) return;
+        
+        isDeleting = true;
+        try {
+            await SupplierService.DeleteSupplier(deletingSupplier.Id);
+            ToastService.ShowSuccess($"Xóa nhà cung cấp {deletingSupplier.Name} thành công");
+            isConfirmDeleteOpen = false;
             await LoadData();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
+        finally {
+            isDeleting = false;
+            deletingSupplier = null;
         }
     }
 

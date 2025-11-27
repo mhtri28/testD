@@ -1,0 +1,65 @@
+@if (IsOpen)
+{
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" @onclick="Cancel"></div>
+
+        <!-- Dialog -->
+        <div class="relative z-50 w-full max-w-md bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white">@Title</h2>
+                <button type="button" @onclick="Cancel"
+                        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    <Icon Size="20">
+                        <path d="M18 6 6 18"/>
+                        <path d="m6 6 12 12"/>
+                    </Icon>
+                </button>
+            </div>
+
+            <!-- Content -->
+            <div class="px-6 py-5">
+                <p class="text-base text-gray-700 dark:text-gray-300 leading-relaxed">@Message</p>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 rounded-b-xl">
+                <Button Variant="outline" OnClick="Cancel" Disabled="@IsProcessing" Class="min-w-24">
+                    @CancelText
+                </Button>
+                <Button OnClick="Confirm" IsLoading="@IsProcessing" Class="bg-red-600 hover:bg-red-700 text-white min-w-24">
+                    @ConfirmText
+                </Button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+    [Parameter] public string Title { get; set; } = "Xác nhận";
+    [Parameter] public string Message { get; set; } = "Bạn có chắc chắn muốn thực hiện hành động này?";
+    [Parameter] public string ConfirmText { get; set; } = "Xác nhận";
+    [Parameter] public string CancelText { get; set; } = "Hủy";
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public bool IsProcessing { get; set; }
+
+    private async Task Confirm()
+    {
+        if (OnConfirm.HasDelegate)
+        {
+            await OnConfirm.InvokeAsync();
+        }
+    }
+
+    private async Task Cancel()
+    {
+        if (!IsProcessing)
+        {
+            IsOpen = false;
+            await IsOpenChanged.InvokeAsync(false);
+        }
+    }
+}

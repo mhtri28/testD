@@ -4,6 +4,7 @@
 @inject AuthenticationStateProvider AuthStateProvider
 @inject IAuthService AuthService
 @inject NavigationManager Navigation
+@inject IToastService ToastService
 
 <div
     class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:to-gray-950 p-4">
@@ -44,13 +45,6 @@
                     </div>
                 </div>
 
-                @if (!string.IsNullOrEmpty(errorMessage))
-                {
-                    <div class="text-sm text-destructive font-medium">
-                        @errorMessage
-                    </div>
-                }
-
                 <Button Class="w-full bg-gradient-to-r from-primary to-blue-600 hover:from-blue-600 hover:to-primary"
                     OnClick="HandleLogin" IsLoading="isLoading">
                     @if (isLoading)
@@ -70,7 +64,6 @@
 @code {
     private readonly LoginRequest loginModel = new();
     private bool isLoading;
-    private string errorMessage = "";
 
     protected override async Task OnInitializedAsync()
     {
@@ -87,15 +80,15 @@
     private async Task HandleLogin()
     {
         isLoading = true;
-        errorMessage = "";
         try
         {
             await AuthService.Login(loginModel);
+            ToastService.ShowSuccess("Đăng nhập thành công");
             Navigation.NavigateTo("/dashboard");
         }
         catch (Exception ex)
         {
-            errorMessage = ex.Message;
+            ToastService.ShowError(ex.Message);
         }
         finally
         {

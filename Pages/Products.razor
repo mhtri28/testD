@@ -7,7 +7,7 @@
 @inject ISupplierService SupplierService
 @inject IExternalService ExternalService
 @inject IConfiguration Config
-@inject IJSRuntime JS
+@inject IToastService ToastService
 
 <div class="p-6 space-y-6">
 
@@ -242,6 +242,14 @@
             </div>
         </EditForm>
     </Dialog>
+
+    <ConfirmDialog @bind-IsOpen="isConfirmDeleteOpen"
+                   Title="Xóa sản phẩm"
+                   Message="@($"Bạn có chắc chắn muốn xóa sản phẩm {deletingProduct?.ProductName}?")"
+                   ConfirmText="Xóa"
+                   CancelText="Hủy"
+                   OnConfirm="ConfirmDeleteProduct"
+                   IsProcessing="isDeleting" />
 </div>
 
 @code {
@@ -273,6 +281,9 @@
 
 
     private ProductDto editingProduct = new();
+    private bool isConfirmDeleteOpen;
+    private ProductDto? deletingProduct;
+    private bool isDeleting;
 
     protected override async Task OnInitializedAsync() {
         var taskCats = CategoryService.GetCategories(1, 100);
@@ -337,7 +348,7 @@
                 var url = await ExternalService.UploadImage(file);
                 editingProduct.Url = url;
             } catch (Exception ex) {
-                await JS.InvokeVoidAsync("alert", "Upload ảnh lỗi: " + ex.Message);
+                ToastService.ShowError("Upload ảnh lỗi: " + ex.Message);
             } finally {
                 isUploading = false;
             }
@@ -355,17 +366,47 @@
 
     private async Task HandleSubmit() {
         isSubmitting = true;
-        if (isEditMode) await ProductService.UpdateProduct(editingProduct);
-        else await ProductService.CreateProduct(editingProduct);
-        isDialogOpen = false;
-        isSubmitting = false;
-        await LoadData();
+        try {
+            if (isEditMode) {
+                await ProductService.UpdateProduct(editingProduct);
+                ToastService.ShowSuccess("Cập nhật sản phẩm thành công");
+            }
+            else {
+                await ProductService.CreateProduct(editingProduct);
+                ToastService.ShowSuccess("Thêm sản phẩm thành công");
+            }
+            isDialogOpen = false;
+            await LoadData();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
+        finally {
+            isSubmitting = false;
+        }
     }
 
-    private async Task DeleteProduct(ProductDto p) {
-        if (await JS.InvokeAsync<bool>("confirm", $"Xóa sản phẩm {p.ProductName}?")) {
-            await ProductService.DeleteProduct(p.Id);
+    private void DeleteProduct(ProductDto p) {
+        deletingProduct = p;
+        isConfirmDeleteOpen = true;
+    }
+
+    private async Task ConfirmDeleteProduct() {
+        if (deletingProduct == null) return;
+        
+        isDeleting = true;
+        try {
+            await ProductService.DeleteProduct(deletingProduct.Id);
+            ToastService.ShowSuccess($"Xóa sản phẩm {deletingProduct.ProductName} thành công");
+            isConfirmDeleteOpen = false;
             await LoadData();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
+        finally {
+            isDeleting = false;
+            deletingProduct = null;
         }
     }
 

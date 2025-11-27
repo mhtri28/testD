@@ -3,7 +3,7 @@
 @using Dotnet20Blazor.Services
 @attribute [Authorize]
 @inject ICustomerService CustomerService
-@inject IJSRuntime JS
+@inject IToastService ToastService
 
 <div class="p-6 space-y-6">
     @* --- Header --- *@
@@ -121,6 +121,14 @@
             </div>
         </EditForm>
     </Dialog>
+
+    <ConfirmDialog @bind-IsOpen="isConfirmDeleteOpen"
+                   Title="Xóa khách hàng"
+                   Message="@($"Bạn có chắc chắn muốn xóa khách hàng {deletingCustomer?.Name}?")"
+                   ConfirmText="Xóa"
+                   CancelText="Hủy"
+                   OnConfirm="ConfirmDelete"
+                   IsProcessing="isDeleting" />
 </div>
 
 @code {
@@ -138,6 +146,9 @@
     private bool isEditMode;
     private bool isSubmitting;
     private CustomerDto editingCustomer = new();
+    private bool isConfirmDeleteOpen;
+    private CustomerDto? deletingCustomer;
+    private bool isDeleting;
 
     protected override async Task OnInitializedAsync() {
         await LoadData();
@@ -196,22 +207,44 @@
         try {
             if (isEditMode) {
                 await CustomerService.UpdateCustomer(editingCustomer);
+                ToastService.ShowSuccess("Cập nhật khách hàng thành công");
             } else {
                 await CustomerService.CreateCustomer(editingCustomer);
+                ToastService.ShowSuccess("Thêm khách hàng thành công");
             }
 
             isDialogOpen = false;
             await LoadData();
-        } finally {
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
+        finally {
             isSubmitting = false;
         }
     }
 
-    private async Task DeleteCustomer(CustomerDto customer) {
-        var confirmed = await JS.InvokeAsync<bool>("confirm", $"Bạn có chắc muốn xóa {customer.Name}?");
-        if (confirmed) {
-            await CustomerService.DeleteCustomer(customer.Id);
+    private void DeleteCustomer(CustomerDto customer) {
+        deletingCustomer = customer;
+        isConfirmDeleteOpen = true;
+    }
+
+    private async Task ConfirmDelete() {
+        if (deletingCustomer == null) return;
+        
+        isDeleting = true;
+        try {
+            await CustomerService.DeleteCustomer(deletingCustomer.Id);
+            ToastService.ShowSuccess($"Xóa khách hàng {deletingCustomer.Name} thành công");
+            isConfirmDeleteOpen = false;
             await LoadData();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
+        finally {
+            isDeleting = false;
+            deletingCustomer = null;
         }
     }
 

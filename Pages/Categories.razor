@@ -3,7 +3,7 @@
 @using Dotnet20Blazor.Services
 @attribute [Authorize]
 @inject ICategoryService CategoryService
-@inject IJSRuntime JS
+@inject IToastService ToastService
 
 <div class="p-6 space-y-6">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -26,6 +26,9 @@
                     <path d="M12 5v14"/>
                 </Icon>
                 Thêm mới
+            </Button>
+            <Button Variant="outline" OnClick="TestToast">
+                Test Toast
             </Button>
         </div>
     </div>
@@ -89,6 +92,14 @@
             </div>
         </EditForm>
     </Dialog>
+
+    <ConfirmDialog @bind-IsOpen="isConfirmDeleteOpen"
+                   Title="Xóa danh mục"
+                   Message="@($"Bạn có chắc chắn muốn xóa danh mục {deletingCategory?.CategoryName}?")"
+                   ConfirmText="Xóa"
+                   CancelText="Hủy"
+                   OnConfirm="ConfirmDelete"
+                   IsProcessing="isDeleting" />
 </div>
 
 @code {
@@ -99,6 +110,9 @@
     private string searchTerm = "";
     private bool isDialogOpen, isEditMode, isSubmitting;
     private CategoryDto editingCategory = new();
+    private bool isConfirmDeleteOpen;
+    private CategoryDto? deletingCategory;
+    private bool isDeleting;
 
     protected override async Task OnInitializedAsync() {
         await LoadData();
@@ -134,24 +148,61 @@
 
     private async Task HandleSubmit() {
         isSubmitting = true;
-        if (isEditMode) await CategoryService.UpdateCategory(editingCategory.Id, editingCategory.CategoryName);
-        else await CategoryService.CreateCategory(editingCategory.CategoryName);
-        isDialogOpen = false;
-        isSubmitting = false;
-        await LoadData();
+        try {
+            if (isEditMode) {
+                await CategoryService.UpdateCategory(editingCategory.Id, editingCategory.CategoryName);
+                ToastService.ShowSuccess("Cập nhật danh mục thành công");
+            }
+            else {
+                await CategoryService.CreateCategory(editingCategory.CategoryName);
+                ToastService.ShowSuccess("Thêm danh mục thành công");
+            }
+            isDialogOpen = false;
+            await LoadData();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
+        finally {
+            isSubmitting = false;
+        }
     }
 
-    private async Task DeleteCategory(CategoryDto c) {
-        if (await JS.InvokeAsync<bool>("confirm", $"Xóa danh mục {c.CategoryName}?")) {
-            await CategoryService.DeleteCategory(c.Id);
+    private void DeleteCategory(CategoryDto c) {
+        deletingCategory = c;
+        isConfirmDeleteOpen = true;
+    }
+
+    private async Task ConfirmDelete() {
+        if (deletingCategory == null) return;
+        
+        isDeleting = true;
+        try {
+            await CategoryService.DeleteCategory(deletingCategory.Id);
+            ToastService.ShowSuccess($"Xóa danh mục {deletingCategory.CategoryName} thành công");
+            isConfirmDeleteOpen = false;
             await LoadData();
+        }
+        catch (Exception ex) {
+            ToastService.ShowError($"Lỗi: {ex.Message}");
+        }
+        finally {
+            isDeleting = false;
+            deletingCategory = null;
         }
     }
 
     private async Task HandleRefresh() {
-    searchTerm = "";
-    page = 1;
-    await LoadData();
-}
+        searchTerm = "";
+        page = 1;
+        await LoadData();
+    }
+
+    private void TestToast() {
+        ToastService.ShowSuccess("Toast hoạt động rồi!");
+        ToastService.ShowError("Đây là toast lỗi");
+        ToastService.ShowInfo("Đây là toast thông tin");
+        ToastService.ShowWarning("Đây là toast cảnh báo");
+    }
 
 }

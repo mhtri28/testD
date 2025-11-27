@@ -1,4 +1,14 @@
-﻿<CascadingAuthenticationState>
+﻿@using Blazored.Toast.Configuration
+
+<BlazoredToasts Position="ToastPosition.TopRight"
+                Timeout="5"
+                IconType="IconType.FontAwesome"
+                SuccessClass="toast-success"
+                ErrorClass="toast-error"
+                InfoClass="toast-info"
+                WarningClass="toast-warning" />
+
+<CascadingAuthenticationState>
     <Router AppAssembly="@typeof(App).Assembly">
         <Found Context="routeData">
             <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
