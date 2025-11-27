@@ -14,7 +14,7 @@ public class PromotionDto {
   [Required] public string DiscountType { get; set; } = "Percent";
 
   [Required]
-  [Range(0, double.MaxValue, ErrorMessage = "Giá trị giảm phải lớn hơn 0.")]
+  [Range(1, double.MaxValue, ErrorMessage = "Giá trị giảm phải lớn hơn 0.")]
   public decimal DiscountValue { get; set; }
 
   [Required] public decimal MinOrderAmount { get; set; }
