@@ -32,7 +32,7 @@
             </div>
 
             <Button Variant="outline" OnClick="ResetFilter">Đặt lại</Button>
-            <Button Variant="outline" OnClick="TestDialog">Test Dialog</Button>
+            @* <Button Variant="outline" OnClick="TestDialog">Test Dialog</Button> *@
         </div>
     </div>
 
@@ -135,13 +135,13 @@
                    OnConfirm="ConfirmCancel"
                    IsProcessing="isCanceling" />
 
-    <ConfirmDialog @bind-IsOpen="isTestDialogOpen"
+    @* <ConfirmDialog @bind-IsOpen="isTestDialogOpen"
                    Title="Test Dialog"
                    Message="Dialog hoạt động tốt! Bạn có muốn tiếp tục?"
                    ConfirmText="Có"
                    CancelText="Không"
                    OnConfirm="HandleTestConfirm"
-                   IsProcessing="false" />
+                   IsProcessing="false" /> *@
 </div>
 
 @code {
