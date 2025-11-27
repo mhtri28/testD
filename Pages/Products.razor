@@ -11,19 +11,88 @@
 
 <div class="p-6 space-y-6">
 
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h1 class="text-2xl font-bold tracking-tight">Quản lý sản phẩm</h1>
-        <div class="flex gap-2 w-full sm:w-auto">
-            <Input @bind-Value="searchTerm" @bind-Value:after="HandleSearch" Class="max-w-xs"
-                   placeholder="Tìm sản phẩm, barcode..."/>
-            <Button OnClick="OpenAddDialog">
-                <Icon Size="16" Class="mr-2">
-                    <path d="M5 12h14"/>
-                    <path d="M12 5v14"/>
-                </Icon>
-                Thêm mới
-            </Button>
+    <div class="flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <h1 class="text-2xl font-bold tracking-tight">Quản lý sản phẩm</h1>
+            <div class="flex gap-2 w-full sm:w-auto">
+                <Button OnClick="OpenAddDialog">
+                    <Icon Size="16" Class="mr-2">
+                        <path d="M5 12h14"/>
+                        <path d="M12 5v14"/>
+                    </Icon>
+                    Thêm mới
+                </Button>
+            </div>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="space-y-2">
+                <Label>Tìm kiếm</Label>
+                <Input @bind-Value="searchTerm" @bind-Value:after="HandleSearch"
+                       placeholder="Tên sản phẩm hoặc barcode..."/>
+            </div>
+
+            <div class="space-y-2">
+                <Label>Đơn vị</Label>
+                <NativeSelect @bind-Value="filterUnit" @bind-Value:after="HandleSearch">
+                    <option value="">-- Tất cả đơn vị --</option>
+                    @foreach (var u in availableUnits) {
+                        <option value="@u">@u</option>
+                    }
+                </NativeSelect>
+            </div>
+
+            <div class="space-y-2">
+                <Label>&nbsp;</Label>
+                <div class="flex gap-2">
+                    <Button OnClick="() => showAdvancedFilter = !showAdvancedFilter" Variant="outline" Class="flex-1">
+                        <Icon Size="16" Class="mr-2">
+                            <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>
+                        </Icon>
+                        Lọc theo giá
+                    </Button>
+                    @if (searchTerm != "" || filterUnit != "" || filterMinPrice != null || filterMaxPrice != null) {
+                        <Button OnClick="ClearFilters" Variant="outline">
+                            <Icon Size="16">
+                                <path d="M18 6 6 18"/>
+                                <path d="m6 6 12 12"/>
+                            </Icon>
+                        </Button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (showAdvancedFilter) {
+            <div class="rounded-md border bg-card p-4 shadow-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <Label>Giá tối thiểu (đ)</Label>
+                        <Input @bind-Value="filterMinPrice" @bind-Value:after="HandleSearch" Type="number"
+                               placeholder="0"/>
+                    </div>
+
+                    <div class="space-y-2">
+                        <Label>Giá tối đa (đ)</Label>
+                        <Input @bind-Value="filterMaxPrice" @bind-Value:after="HandleSearch" Type="number"
+                               placeholder="Không giới hạn"/>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 mt-4">
+                    <Button Variant="outline" OnClick="() => { filterMinPrice = null; filterMaxPrice = null; HandleSearch(); }" Size="sm">
+                        Xóa lọc giá
+                    </Button>
+                    <Button OnClick="HandleSearch" Size="sm">
+                        <Icon Size="14" Class="mr-2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.3-4.3"/>
+                        </Icon>
+                        Áp dụng
+                    </Button>
+                </div>
+            </div>
+        }
     </div>
 
 
@@ -188,6 +257,13 @@
     private int totalPage = 1;
     private string searchTerm = "";
 
+    // Advanced filters
+    private bool showAdvancedFilter = false;
+    private string filterUnit = "";
+    private decimal? filterMinPrice = null;
+    private decimal? filterMaxPrice = null;
+    private List<string> availableUnits = new() { "Cái", "Hộp", "Thùng", "Lốc", "Chai", "Lon", "Kg", "Gói", "Bộ", "Chiếc" };
+
 
     private bool isLoading;
     private bool isDialogOpen;
@@ -211,13 +287,22 @@
 
     private async Task LoadData() {
         isLoading = true;
-        var result = await ProductService.GetProducts(page, pageSize, searchTerm);
+        var result = await ProductService.GetProducts(page, pageSize, searchTerm, "", filterMinPrice, filterMaxPrice, filterUnit);
         products = result.Data ?? new List<ProductDto>();
         if (result.Meta != null) totalPage = result.Meta.TotalPage;
         isLoading = false;
     }
 
     private async Task HandleSearch() {
+        page = 1;
+        await LoadData();
+    }
+
+    private async Task ClearFilters() {
+        searchTerm = "";
+        filterUnit = "";
+        filterMinPrice = null;
+        filterMaxPrice = null;
         page = 1;
         await LoadData();
     }
