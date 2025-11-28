@@ -4,3 +4,4 @@
 /obj
 pnpm-lock.yaml
 yarn.lock
+.vs

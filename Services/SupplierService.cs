@@ -4,7 +4,8 @@ using Dotnet20Blazor.Models;
 namespace Dotnet20Blazor.Services;
 
 public interface ISupplierService {
-  Task<ApiResponse<List<SupplierDto>>> GetAllSuppliers(int page, int pageSize, string searchTerm = "");
+  Task<ApiResponse<List<SupplierDto>>> GetAllSuppliers(int page, int pageSize, string searchTerm = "",
+    string phoneNumber = "", string email = "");
   Task<string> CreateSupplier(SupplierDto supplier);
   Task<string> UpdateSupplier(SupplierDto supplier);
   Task<string> DeleteSupplier(string id);
@@ -17,11 +18,18 @@ public class SupplierService : ISupplierService {
     _http = http;
   }
 
-  public async Task<ApiResponse<List<SupplierDto>>> GetAllSuppliers(int page, int pageSize, string searchTerm = "") {
+  public async Task<ApiResponse<List<SupplierDto>>> GetAllSuppliers(int page, int pageSize, string searchTerm = "",
+    string phoneNumber = "", string email = "") {
     var url = $"supplier?page={page}&pageSize={pageSize}";
     if (!string.IsNullOrEmpty(searchTerm)) {
       url += $"&search={searchTerm}";
     }
+
+    if (!string.IsNullOrWhiteSpace(phoneNumber))
+      url += $"&phoneNumber={phoneNumber}";
+
+    if (!string.IsNullOrWhiteSpace(email))
+      url += $"&email={email}";
 
     var response = await _http.GetFromJsonAsync<ApiResponse<List<SupplierDto>>>(url);
     return response ?? new ApiResponse<List<SupplierDto>>();
