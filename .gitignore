@@ -4,3 +4,11 @@
 /obj
 pnpm-lock.yaml
 yarn.lock
+
+# Visual Studio files
+.vs/
+*.suo
+*.user
+
+# Project files
+**/*.csproj.user
