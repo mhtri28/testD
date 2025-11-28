@@ -28,6 +28,8 @@
   private readonly ApexChartOptions<RevenueMonthItem> options = new();
 
   protected override async Task OnInitializedAsync() {
+
+        data = await LogisticService.GetRevenueMonths();
     options.Chart = new Chart { Toolbar = new Toolbar { Show = false } };
     options.PlotOptions = new PlotOptions { Bar = new PlotOptionsBar { BorderRadius = 4 } };
     options.DataLabels = new DataLabels { Enabled = false };
@@ -39,7 +41,7 @@
       }
     };
 
-    data = await LogisticService.GetRevenueMonths();
+
   }
 
 }
