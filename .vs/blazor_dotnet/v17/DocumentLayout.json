@@ -3,6 +3,10 @@
   "WorkspaceRootPath": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}|Dotnet20Blazor.csproj|c:\\users\\admin\\documents\\blazor\\blazor_dotnet\\components\\features\\dashboard\\dashboardstatcard.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}|Dotnet20Blazor.csproj|solutionrelative:components\\features\\dashboard\\dashboardstatcard.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}|Dotnet20Blazor.csproj|c:\\users\\admin\\documents\\blazor\\blazor_dotnet\\pages\\dashboard.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}|Dotnet20Blazor.csproj|solutionrelative:pages\\dashboard.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
@@ -33,10 +37,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}|Dotnet20Blazor.csproj|c:\\users\\admin\\documents\\blazor\\blazor_dotnet\\components\\features\\dashboard\\recentorderstable.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}|Dotnet20Blazor.csproj|solutionrelative:components\\features\\dashboard\\recentorderstable.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}|Dotnet20Blazor.csproj|c:\\users\\admin\\documents\\blazor\\blazor_dotnet\\components\\features\\dashboard\\dashboardstatcard.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}|Dotnet20Blazor.csproj|solutionrelative:components\\features\\dashboard\\dashboardstatcard.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{8CE1DEBD-6B1F-06A1-E820-360D40744FAD}|Dotnet20Blazor.csproj|c:\\users\\admin\\documents\\blazor\\blazor_dotnet\\components\\features\\dashboard\\orderstatuspiechart.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
@@ -82,7 +82,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 18,
+          "SelectedChildIndex": 17,
           "Children": [
             {
               "$type": "Bookmark",
@@ -90,7 +90,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
               "Title": "AuthService.cs",
               "DocumentMoniker": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\Services\\AuthService.cs",
               "RelativeDocumentMoniker": "Services\\AuthService.cs",
@@ -98,12 +98,11 @@
               "RelativeToolTip": "Services\\AuthService.cs",
               "ViewState": "AgIAACsAAAAAAAAAAAA9wAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-28T12:58:16.558Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T12:58:16.558Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "app.css",
               "DocumentMoniker": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\Styles\\app.css",
               "RelativeDocumentMoniker": "Styles\\app.css",
@@ -111,12 +110,11 @@
               "RelativeToolTip": "Styles\\app.css",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAIcAAAASAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2025-11-28T10:43:52.911Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T10:43:52.911Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 5,
               "Title": "UserDto.cs",
               "DocumentMoniker": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\Models\\UserDto.cs",
               "RelativeDocumentMoniker": "Models\\UserDto.cs",
@@ -124,8 +122,7 @@
               "RelativeToolTip": "Models\\UserDto.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAYAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-28T09:58:43.584Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T09:58:43.584Z"
             },
             {
               "$type": "Document",
@@ -137,12 +134,11 @@
               "RelativeToolTip": "Components\\UI\\Button.razor",
               "ViewState": "AgIAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-11-28T10:22:18.648Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T10:22:18.648Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 7,
               "Title": "AddEditUserDialog.razor",
               "DocumentMoniker": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\Components\\Features\\Users\\AddEditUserDialog.razor",
               "RelativeDocumentMoniker": "Components\\Features\\Users\\AddEditUserDialog.razor",
@@ -150,12 +146,11 @@
               "RelativeToolTip": "Components\\Features\\Users\\AddEditUserDialog.razor",
               "ViewState": "AgIAAAYAAAAAAAAAAAAmwBYAAAAgAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-11-28T09:49:15.318Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T09:49:15.318Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "UserTable.razor",
               "DocumentMoniker": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\Components\\Features\\Users\\UserTable.razor",
               "RelativeDocumentMoniker": "Components\\Features\\Users\\UserTable.razor",
@@ -163,8 +158,7 @@
               "RelativeToolTip": "Components\\Features\\Users\\UserTable.razor",
               "ViewState": "AgIAAAkAAAAAAAAAAAAAABsAAAAwAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-11-28T09:54:56.995Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T09:54:56.995Z"
             },
             {
               "$type": "Document",
@@ -176,8 +170,7 @@
               "RelativeToolTip": "Pages\\Suppliers.razor",
               "ViewState": "AgIAAEIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-11-28T09:53:59.525Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T09:53:59.525Z"
             },
             {
               "$type": "Document",
@@ -189,12 +182,11 @@
               "RelativeToolTip": "Pages\\Users.razor",
               "ViewState": "AgIAAA8AAAAAAAAAAAAAABYAAAAmAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-11-28T09:44:15.659Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T09:44:15.659Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 4,
               "Title": "UserService.cs",
               "DocumentMoniker": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\Services\\UserService.cs",
               "RelativeDocumentMoniker": "Services\\UserService.cs",
@@ -202,8 +194,7 @@
               "RelativeToolTip": "Services\\UserService.cs",
               "ViewState": "AgIAABUAAAAAAAAAAAAcwFQAAAA/AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-28T09:44:17.404Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T09:44:17.404Z"
             },
             {
               "$type": "Document",
@@ -215,8 +206,7 @@
               "RelativeToolTip": "Services\\LogisticService.cs",
               "ViewState": "AgIAACcAAAAAAAAAAAAcwDYAAAARAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-28T09:02:34.912Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T09:02:34.912Z"
             },
             {
               "$type": "Document",
@@ -228,8 +218,7 @@
               "RelativeToolTip": "Models\\OrderDto.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAxAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-28T08:56:15.8Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T08:56:15.8Z"
             },
             {
               "$type": "Document",
@@ -241,8 +230,7 @@
               "RelativeToolTip": "Services\\OrderService.cs",
               "ViewState": "AgIAABgAAAAAAAAAAAAUwCQAAAAKAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-28T08:51:01.583Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T08:51:01.583Z"
             },
             {
               "$type": "Document",
@@ -254,8 +242,7 @@
               "RelativeToolTip": "Components\\Features\\Dashboard\\OrderStatusPieChart.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAACkAAAAnAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-11-28T08:44:50.561Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T08:44:50.561Z"
             },
             {
               "$type": "Document",
@@ -267,8 +254,7 @@
               "RelativeToolTip": "Components\\Features\\Dashboard\\RevenueChart.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAACQAAAANAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-11-28T08:41:42.693Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T08:41:42.693Z"
             },
             {
               "$type": "Document",
@@ -280,12 +266,11 @@
               "RelativeToolTip": "Models\\LogisticDto.cs",
               "ViewState": "AgIAAAkAAAAAAAAAAAAswBUAAAAdAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-28T08:11:47.427Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T08:11:47.427Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 8,
               "Title": "RecentOrdersTable.razor",
               "DocumentMoniker": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\Components\\Features\\Dashboard\\RecentOrdersTable.razor",
               "RelativeDocumentMoniker": "Components\\Features\\Dashboard\\RecentOrdersTable.razor",
@@ -293,31 +278,30 @@
               "RelativeToolTip": "Components\\Features\\Dashboard\\RecentOrdersTable.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAABLAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-11-28T08:05:31.529Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-28T08:05:31.529Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 0,
               "Title": "DashboardStatCard.razor",
               "DocumentMoniker": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\Components\\Features\\Dashboard\\DashboardStatCard.razor",
               "RelativeDocumentMoniker": "Components\\Features\\Dashboard\\DashboardStatCard.razor",
               "ToolTip": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\Components\\Features\\Dashboard\\DashboardStatCard.razor",
               "RelativeToolTip": "Components\\Features\\Dashboard\\DashboardStatCard.razor",
-              "ViewState": "AgIAACoAAAAAAAAAAAAAAHwAAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2025-11-28T07:56:49.433Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "Dashboard.razor",
               "DocumentMoniker": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\Pages\\Dashboard.razor",
               "RelativeDocumentMoniker": "Pages\\Dashboard.razor",
               "ToolTip": "C:\\Users\\ADMIN\\Documents\\blazor\\blazor_dotnet\\Pages\\Dashboard.razor",
               "RelativeToolTip": "Pages\\Dashboard.razor",
-              "ViewState": "AgIAABgAAAAAAAAAAAAAACgAAAAbAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAMAAAAeAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2025-11-28T07:40:23.513Z",
               "EditorCaption": ""
