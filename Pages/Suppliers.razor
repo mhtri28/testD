@@ -8,9 +8,26 @@
 <div class="p-6 space-y-6">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h1 class="text-2xl font-bold tracking-tight">Nhà cung cấp</h1>
+        <Button OnClick="OpenAddDialog">
+            <Icon Size="16" Class="mr-2">
+                <path d="M5 12h14"/>
+                <path d="M12 5v14"/>
+            </Icon>
+            Thêm mới
+        </Button>
+    </div>
+
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div class="flex gap-2 w-full sm:w-auto">
             <Input @bind-Value="searchTerm" @bind-Value:after="HandleSearch" Class="max-w-xs"
                    placeholder="Tìm kiếm..."/>
+            
+            <Input @bind-Value="phoneNumberFilter" @bind-Value:after="HandleSearch" Class="max-w-xs"
+                   placeholder="Số điện thoại..."/>
+            
+            <Input @bind-Value="emailFilter" @bind-Value:after="HandleSearch" Class="max-w-xs"
+                   placeholder="Email..."/>
+
             <Button Variant="outline" OnClick="HandleRefresh">
                 <Icon Size="16" Class="mr-2">
                     <path d="M21 2v6h-6"/>
@@ -19,13 +36,6 @@
                     <path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
                 </Icon>
                 Làm mới
-            </Button>
-            <Button OnClick="OpenAddDialog">
-                <Icon Size="16" Class="mr-2">
-                    <path d="M5 12h14"/>
-                    <path d="M12 5v14"/>
-                </Icon>
-                Thêm mới
             </Button>
         </div>
     </div>
@@ -130,6 +140,8 @@
     private readonly int pageSize = 10;
     private int totalPage = 1;
     private string searchTerm = "";
+    private string phoneNumberFilter = "";
+    private string emailFilter = "";
     private bool isLoading, isDialogOpen, isEditMode, isSubmitting;
     private SupplierDto editingSupplier = new();
     private bool isConfirmDeleteOpen;
@@ -142,7 +154,7 @@
 
     private async Task LoadData() {
         isLoading = true;
-        var result = await SupplierService.GetAllSuppliers(page, pageSize, searchTerm);
+        var result = await SupplierService.GetAllSuppliers(page, pageSize, searchTerm, phoneNumberFilter, emailFilter);
         suppliers = result.Data ?? new List<SupplierDto>();
         if (result.Meta != null) totalPage = result.Meta.TotalPage;
         isLoading = false;
@@ -218,6 +230,8 @@
 
     private async Task HandleRefresh() {
         searchTerm = "";
+        phoneNumberFilter = "";
+        emailFilter = "";
         page = 1;
         await LoadData();
     }
