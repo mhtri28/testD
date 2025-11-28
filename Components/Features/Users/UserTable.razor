@@ -52,10 +52,18 @@
     [Parameter] public EventCallback<UserDto> OnEdit { get; set; }
     [Parameter] public EventCallback<UserDto> OnDelete { get; set; }
 
-    private string GetRoleClass(string role) {
-        return role == "Admin"
-            ? "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-100 text-red-800"
-            : "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-blue-100 text-blue-800";
+    private string GetRoleClass(string? role)
+    {
+        return role?.Trim() switch
+        {
+            "Admin" => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
+
+            "Staff" => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
+
+            "Customer" => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+
+            _ => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
+        };
     }
 
 }

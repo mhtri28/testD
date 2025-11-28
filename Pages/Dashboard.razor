@@ -13,7 +13,7 @@
         <DashboardStatCard
             Title="Tổng khách hàng"
             Value="@customersData.Total"
-            Change="@customersData.Change"
+            Change="@($"{customersData.Change} so với tháng trước")"
             ChangeType="@customersData.ChangeType"
             SparklineData="@customersData.DetailData">
             <IconFragment>
@@ -29,7 +29,7 @@
         <DashboardStatCard
             Title="Tổng đơn hàng"
             Value="@ordersData.Total"
-            Change="@ordersData.Change"
+            Change="@($"{ordersData.Change} so với tháng trước")"
             ChangeType="@ordersData.ChangeType"
             SparklineData="@ordersData.DetailData">
             <IconFragment>
@@ -41,10 +41,13 @@
             </IconFragment>
         </DashboardStatCard>
 
+
+
+
         <DashboardStatCard
             Title="Tổng doanh thu"
             Value="@revenueData.Total"
-            Change="@revenueData.Change"
+            Change="@($"{revenueData.Change} so với tháng trước")"
             ChangeType="@revenueData.ChangeType"
             SparklineData="@revenueData.DetailData">
             <IconFragment>
@@ -72,13 +75,27 @@
     private LogisticDataDto revenueData = new();
 
     protected override async Task OnInitializedAsync() {
-        var tasks = new List<Task> {
-            Task.Run(async () => customersData = await LogisticService.GetCustomerLogistics()),
-            Task.Run(async () => ordersData = await LogisticService.GetOrderLogistics()),
-            Task.Run(async () => revenueData = await LogisticService.GetRevenueLogistics())
-        };
+        // var tasks = new List<Task> { 
+        //     Task.Run(async () => customersData = await LogisticService.GetCustomerLogistics()), 
+        //     Task.Run(async () => ordersData = await LogisticService.GetOrderLogistics()), 
+        //     Task.Run(async () => revenueData = await LogisticService.GetRevenueLogistics()) 
+        // }; 
+        // await Task.WhenAll(tasks);
 
-        await Task.WhenAll(tasks);
+        var customerTask = LogisticService.GetCustomerLogistics();
+        var orderTask = LogisticService.GetOrderLogistics();
+        var revenueTask = LogisticService.GetRevenueLogistics();
+
+        customersData = await customerTask;
+        ordersData = await orderTask;
+        revenueData = await revenueTask;
+
+        // ép Blazor render lại UI
+        StateHasChanged();
+
+        Console.WriteLine("ádfasdfa" + customersData.DetailData?.Count);
+        Console.WriteLine("ádfasdfa" + ordersData.DetailData?.Count);
+        Console.WriteLine("ádfasdfa" + revenueData.DetailData?.Count);
     }
 
 }

@@ -3,35 +3,97 @@
 @inject ILogisticService LogisticService
 
 <Card Class="rounded-2xl shadow-md h-full">
-  <CardHeader>
-    <CardTitle Class="text-lg font-semibold">Trạng thái đơn hàng</CardTitle>
-  </CardHeader>
-  <CardContent Class="h-[300px] p-4 flex justify-center">
-    @if (data.Any()) {
-      <ApexChart TItem="LogisticDetailItem" Options="options" Height="280" Width="380">
-        <ApexPointSeries TItem="LogisticDetailItem"
-                         Items="data"
-                         Name="Orders"
-                         SeriesType="SeriesType.Pie"
-                         XValue="@(e => e.Name)"
-                         YValue="@(e => e.Value)"/>
-      </ApexChart>
-    } else {
-      <div class="flex h-full items-center justify-center text-muted-foreground">Đang tải...</div>
-    }
-  </CardContent>
+    <CardHeader>
+        <CardTitle class="text-lg font-semibold">Trạng thái đơn hàng</CardTitle>
+
+        <div class="flex items-center gap-4 mt-2">
+            <select class="border p-2 rounded-md" @bind="selectedMonth" @bind:after="() => LoadData(false)">
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m">Tháng @m</option>
+                }
+            </select>
+
+            <select class="border p-2 rounded-md" @bind="selectedYear" @bind:after="() => LoadData(false)">
+                @for (int y = 2024; y <= DateTime.Now.Year; y++)
+                {
+                    <option value="@y">@y</option>
+                }
+            </select>
+        </div>
+    </CardHeader>
+
+    <CardContent class="h-[300px] p-4 flex justify-center">
+        @if (data != null && data.Any())
+        {
+            <ApexChart @ref="chart" TItem="LogisticDetailItem" Options="options" Height="280" Width="380">
+                <ApexPointSeries TItem="LogisticDetailItem"
+                                 Items="data"
+                                 Name="Orders"
+                                 SeriesType="SeriesType.Pie"
+                                 XValue="@(e => e.Name)"
+                                 YValue="@(e => e.Value)" />
+            </ApexChart>
+        }
+
+        @if (isLoading || data == null || !data.Any())
+        {
+            <div class="flex h-full items-center justify-center text-muted-foreground">
+                @(isLoading ? "" : "Không có dữ liệu")
+            </div>
+        }
+    </CardContent>
 </Card>
 
 @code {
-  private List<LogisticDetailItem> data = new();
-  private readonly ApexChartOptions<LogisticDetailItem> options = new();
+    // 1. Khai báo tham chiếu cho Chart
+    private ApexChart<LogisticDetailItem> chart;
 
-  protected override async Task OnInitializedAsync() {
-    options.Legend = new Legend { Position = LegendPosition.Bottom };
+    private List<LogisticDetailItem> data = new();
+    private readonly ApexChartOptions<LogisticDetailItem> options = new();
 
-    options.Colors = new List<string> { "#22c55e", "#eab308", "#ef4444" };
+    private int selectedMonth = DateTime.Now.Month;
+    private int selectedYear = DateTime.Now.Year;
+    private bool isLoading = false;
 
-    data = await LogisticService.GetOrderStatusLogistics();
-  }
+    // Khởi tạo Options (chỉ chạy 1 lần)
+    protected override Task OnInitializedAsync()
+    {
+        options.Legend = new Legend { Position = LegendPosition.Bottom };
+        options.Colors = new List<string> { "#22c55e", "#eab308", "#ef4444" };
 
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadData(initialLoad: true);
+        }
+    }
+
+    private async Task LoadData(bool initialLoad = false)
+    {
+        isLoading = true;
+
+
+        StateHasChanged();
+
+        Console.WriteLine($"Loading data for: {selectedMonth}/{selectedYear}");
+
+        var newData = await LogisticService.GetOrderStatusLogistics(selectedMonth, selectedYear);
+
+        data = newData ?? new List<LogisticDetailItem>();
+
+
+        isLoading = false;
+
+        StateHasChanged();
+
+        if (chart != null)
+        {
+            await chart.UpdateSeriesAsync(true);
+        }
+    }
 }

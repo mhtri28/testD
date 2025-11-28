@@ -7,27 +7,44 @@
 @inject IToastService ToastService
 
 <div class="p-6 space-y-6">
-
     <div class="flex justify-between items-center">
         <h1 class="text-2xl font-bold text-foreground">Quản lý người dùng</h1>
+
+
+
         <div class="flex gap-3 items-center">
-            <Input @bind-Value="searchTerm"
-                   @bind-Value:after="HandleSearch"
-                   placeholder="Tìm kiếm tên người dùng..."
-                   Class="w-[250px]"/>
-            <Button Variant="outline" OnClick="HandleRefresh">
+            <!-- Ô tìm kiếm theo tên -->
+            <Input @bind-Value="queryName"
+                   @bind-Value:after="(() => LoadUsers(1))"
+                   placeholder="Tìm kiếm tên hoặc username..."
+                   Class="w-[250px]" />
+
+            <!-- Select lọc theo role -->
+            <select @onchange="OnRoleChanged"
+                    class="px-3 py-2 border rounded-md text-sm">
+                <option value="">Tất cả vai trò</option>
+                <option value="Admin">Admin</option>
+                <option value="Staff">Staff</option>
+                <option value="Customer">Customer</option>
+            </select>
+
+
+
+
+            <Button Variant="outline" OnClick="Refresh">
                 <Icon Size="16" Class="mr-2">
-                    <path d="M21 2v6h-6"/>
-                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/>
-                    <path d="M3 22v-6h6"/>
-                    <path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
+                    <path d="M21 2v6h-6" />
+                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                    <path d="M3 22v-6h6" />
+                    <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
                 </Icon>
                 Làm mới
             </Button>
+
             <Button OnClick="OpenAddDialog">
                 <Icon Size="16" Class="mr-2">
-                    <path d="M5 12h14"/>
-                    <path d="M12 5v14"/>
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
                 </Icon>
                 Thêm người dùng
             </Button>
@@ -35,55 +52,79 @@
     </div>
 
 
-    <div class="text-sm text-muted-foreground">
-        Hiển thị @paginatedUsers.Count / @filteredUsers.Count người dùng
-    </div>
 
-
-    @if (isLoading) {
+    <!-- Loading -->
+    @if (isLoading)
+    {
         <div class="flex justify-center p-8">
             <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         </div>
-    } else {
-        <UserTable Users="paginatedUsers" OnEdit="OpenEditDialog" OnDelete="HandleDelete"/>
+    }
+    else if (pagination?.Items?.Any() == true)
+    {
+        <UserTable Users="pagination.Items" OnEdit="OpenEditDialog" OnDelete="HandleDelete" />
+    }
+    else
+    {
+        <div class="text-center py-8 text-muted-foreground">Không tìm thấy người dùng nào.</div>
     }
 
 
-    @if (totalPages > 1) {
-        <div class="flex items-center justify-end mt-4">
-            <Pagination CurrentPage="page" TotalPages="totalPages" OnPageChanged="HandlePageChange"/>
+    @if (pagination != null)
+    {
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 20px; gap: 20px; flex-wrap: wrap;">
+
+            <!-- Bên trái -->
+            <div style="font-size: 14px; color: var(--muted-foreground); display: flex; align-items: center; gap: 6px;">
+                <span>Hiển thị</span>
+
+                <select @onchange="OnPageSizeChange"
+                        style="padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                </select>
+
+                <span>người dùng (Tổng: @pagination.TotalCount bản ghi)</span>
+            </div>
+
+            <!-- Bên phải -->
+            <div style="display: flex; justify-content: flex-end; flex-grow: 1;">
+                <Pagination CurrentPage="currentPage"
+                            TotalPages="pagination.TotalPages"
+                            OnPageChanged="page => LoadUsers(page)" />
+            </div>
         </div>
     }
 
 
-    <AddEditUserDialog
-        @bind-IsOpen="isDialogOpen"
-        User="editingUser"
-        IsEditMode="isEditMode"
-        IsSubmitting="isSubmitting"
-        OnSubmit="HandleSubmit"/>
+    <!-- Dialog thêm/sửa -->
+    <AddEditUserDialog @bind-IsOpen="isDialogOpen"
+    User="editingUser"
+    IsEditMode="isEditMode"
+    IsSubmitting="isSubmitting"
+    OnSubmit="HandleSubmit" />
 
+    <!-- Dialog xác nhận xóa -->
     <ConfirmDialog @bind-IsOpen="isConfirmDeleteOpen"
-                   Title="Xóa người dùng"
-                   Message="@($"Bạn có chắc chắn muốn xóa người dùng {deletingUser?.UserName}?")"
-                   ConfirmText="Xóa"
-                   CancelText="Hủy"
-                   OnConfirm="ConfirmDeleteUser"
-                   IsProcessing="isDeleting" />
+    Title="Xóa người dùng"
+    Message="@($"Bạn có chắc chắn muốn xóa người dùng {deletingUser?.UserName}?")"
+    ConfirmText="Xóa"
+    CancelText="Hủy"
+    OnConfirm="ConfirmDeleteUser"
+    IsProcessing="isDeleting" />
 </div>
 
 @code {
-    private List<UserDto> allUsers = new();
-    private List<UserDto> filteredUsers = new();
-    private List<UserDto> paginatedUsers = new();
+    private UserPaginationResult? pagination;
+    private int currentPage = 1;
+    private  int PageSize = 5;
 
-    private int page = 1;
-    private readonly int pageSize = 10;
-    private int totalPages = 1;
-    private string searchTerm = "";
+    private string queryName = "";
+    private string queryRole = ""; // "" = tất cả
+
     private bool isLoading = true;
 
-
+    // Dialog
     private bool isDialogOpen;
     private bool isEditMode;
     private bool isSubmitting;
@@ -92,124 +133,147 @@
     private UserDto? deletingUser;
     private bool isDeleting;
 
-    protected override async Task OnInitializedAsync() {
-        await LoadData();
+    protected override async Task OnInitializedAsync()
+    {
+        queryName = "";
+        queryRole = "";
+        currentPage = 1;
+        await LoadUsers(1);
     }
 
-    private async Task LoadData() {
+    private async Task LoadUsers(int page)
+    {
+        currentPage = page;
         isLoading = true;
+        StateHasChanged();
 
+        var result = await UserService.GetUsersPaged(
+            pageNumber: page,
+            pageSize: PageSize,
+            queryName: queryName.Trim(),
+            queryRole: queryRole // có thể là "" → backend sẽ hiểu là không lọc
+        );
 
-        var res = await UserService.GetAllUsers(1, 1000);
-
-        if (res.Data != null) {
-            allUsers = res.Data.Items;
-            FilterAndPaginate();
+        if (result.Data != null)
+        {
+            pagination = result.Data;
+        }
+        else
+        {
+            pagination = new UserPaginationResult
+                {
+                    PageNumber = page,
+                    PageSize = PageSize,
+                    TotalCount = 0,
+                    TotalPages = 1,
+                    Items = new List<UserDto>()
+                };
+            ToastService.ShowError(result.Message ?? "Lỗi khi tải danh sách người dùng");
         }
 
         isLoading = false;
     }
 
-    private void HandleSearch() {
-        page = 1;
-        FilterAndPaginate();
+    private async Task OnRoleChanged(ChangeEventArgs e)
+    {
+        queryRole = e.Value?.ToString() ?? "";
+        await LoadUsers(1);
     }
 
-    private void FilterAndPaginate() {
-        if (string.IsNullOrWhiteSpace(searchTerm)) {
-            filteredUsers = allUsers;
-        } else {
-            var q = searchTerm.ToLower().Trim();
-            filteredUsers = allUsers.Where(u =>
-                (u.FullName?.ToLower().Contains(q) ?? false) ||
-                (u.UserName?.ToLower().Contains(q) ?? false) ||
-                (u.Role?.ToLower().Contains(q) ?? false)
-            ).ToList();
-        }
-
-
-        totalPages = (int)Math.Ceiling((double)filteredUsers.Count / pageSize);
-
-        if (page > totalPages && totalPages > 0) page = totalPages;
-        if (page < 1) page = 1;
-
-        paginatedUsers = filteredUsers
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToList();
+    private async Task OnPageSizeChange(ChangeEventArgs e)
+    {
+        PageSize = int.Parse(e.Value?.ToString() ?? "5");
+        await LoadUsers(1);
     }
 
-    private void HandlePageChange(int newPage) {
-        page = newPage;
-        FilterAndPaginate();
+    private async Task Refresh()
+    {
+        queryName = "";
+        queryRole = "";
+        currentPage = 1;
+        await LoadUsers(1);
     }
 
+    private void HandlePageChange(int newPage) => LoadUsers(newPage);
 
-    private void OpenAddDialog() {
+    // === Các hàm dialog (giữ nguyên logic cũ) ===
+    private void OpenAddDialog()
+    {
         editingUser = new UserDto { Role = "Staff" };
         isEditMode = false;
         isDialogOpen = true;
     }
 
-    private void OpenEditDialog(UserDto user) {
-        editingUser = new UserDto {
-            Id = user.Id,
-            UserName = user.UserName,
-            FullName = user.FullName,
-            Role = user.Role,
-            CreatedAt = user.CreatedAt
-        };
+    private void OpenEditDialog(UserDto user)
+    {
+        editingUser = new UserDto
+            {
+                Id = user.Id,
+                UserName = user.UserName,
+                FullName = user.FullName,
+                Role = user.Role,
+                CreatedAt = user.CreatedAt
+            };
         isEditMode = true;
         isDialogOpen = true;
     }
 
-    private async Task HandleSubmit() {
+    private async Task HandleSubmit()
+    {
         isSubmitting = true;
-        try {
-            if (isEditMode) {
+        try
+        {
+            if (isEditMode)
+            {
                 await UserService.UpdateUser(editingUser);
-                ToastService.ShowSuccess("Cập nhật người dùng thành công");
-            } else {
+                ToastService.ShowSuccess("Cập nhật thành công");
+            }
+            else
+            {
                 await UserService.CreateUser(editingUser);
-                ToastService.ShowSuccess("Thêm người dùng thành công");
+                ToastService.ShowSuccess("Thêm mới thành công");
             }
 
             isDialogOpen = false;
-            await LoadData();
-        } catch (Exception ex) {
+            await LoadUsers(currentPage); // reload trang hiện tại
+        }
+        catch (Exception ex)
+        {
             ToastService.ShowError(ex.Message);
-        } finally {
+        }
+        finally
+        {
             isSubmitting = false;
         }
     }
 
-    private void HandleDelete(UserDto user) {
+    private void HandleDelete(UserDto user)
+    {
         deletingUser = user;
         isConfirmDeleteOpen = true;
     }
 
-    private async Task ConfirmDeleteUser() {
+    private async Task ConfirmDeleteUser()
+    {
         if (deletingUser == null) return;
-        
+
         isDeleting = true;
-        try {
-            ToastService.ShowSuccess($"Xóa người dùng {deletingUser.UserName} thành công");
+        try
+        {
+            // Giả sử bạn có API xóa
+            // await UserService.DeleteUser(deletingUser.Id);
+            ToastService.ShowSuccess($"Đã xóa {deletingUser.UserName}");
             isConfirmDeleteOpen = false;
-            await LoadData();
+            await LoadUsers(currentPage);
         }
-        catch (Exception ex) {
-            ToastService.ShowError($"Lỗi: {ex.Message}");
+        catch (Exception ex)
+        {
+            ToastService.ShowError(ex.Message);
         }
-        finally {
+        finally
+        {
             isDeleting = false;
             deletingUser = null;
         }
     }
-
-    private async Task HandleRefresh() {
-        searchTerm = "";
-        page = 1;
-        await LoadData();
-    }
-
 }

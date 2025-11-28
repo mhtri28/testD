@@ -1,43 +1,48 @@
 @using Dotnet20Blazor.Models
 @using Dotnet20Blazor.Services
-@using Dotnet20Blazor.Utils
 @inject IOrderService OrderService
 
 <div class="rounded-md border bg-card text-card-foreground shadow-sm mt-6">
-    <div class="p-4 font-bold text-lg border-b">Đơn hàng gần đây</div>
+    <div class="p-4 font-bold text-lg border-b">Đơn hàng hôm nay</div>
     <div class="relative w-full overflow-auto">
         <table class="w-full caption-bottom text-sm">
-            <thead class="[&_tr]:border-b">
-            <tr class="border-b transition-colors hover:bg-muted/50">
-                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Mã đơn</th>
-                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Khách hàng</th>
-                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Tổng tiền</th>
-                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Trạng thái</th>
-                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Ngày đặt</th>
-            </tr>
+            <thead>
+                <tr class="border-b transition-colors hover:bg-muted/50">
+                    <th class="h-12 px-4 text-left font-medium text-muted-foreground">Mã đơn</th>
+                    <th class="h-12 px-4 text-left font-medium text-muted-foreground">Khách hàng</th>
+                    <th class="h-12 px-4 text-left font-medium text-muted-foreground">Tổng tiền</th>
+                    <th class="h-12 px-4 text-left font-medium text-muted-foreground">Trạng thái</th>
+                    <th class="h-12 px-4 text-left font-medium text-muted-foreground">Ngày đặt</th>
+                </tr>
             </thead>
             <tbody>
-            @if (orders == null) {
-                <tr>
-                    <td colspan="5" class="p-4 text-center">Đang tải...</td>
-                </tr>
-            } else if (!orders.Any()) {
-                <tr>
-                    <td colspan="5" class="p-4 text-center text-muted-foreground">Không có đơn hàng nào.</td>
-                </tr>
-            } else {
-                @foreach (var order in orders) {
-                    <tr class="border-b transition-colors hover:bg-muted/50">
-                        <td class="p-4 font-medium">@order.Id.Substring(0, 8)...</td>
-                        <td class="p-4">@order.CustomerName</td>
-                        <td class="p-4">@order.TotalPrice.ToString("N0") ₫</td>
-                        <td class="p-4">
-                            <span class="@GetBadgeClass(order.Status)">@GetStatusLabel(order.Status)</span>
-                        </td>
-                        <td class="p-4">@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                @if (orders == null)
+                {
+                    <tr>
+                        <td colspan="5" class="p-4 text-center">Đang tải...</td>
                     </tr>
                 }
-            }
+                else if (!orders.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="p-4 text-center text-muted-foreground">Không có đơn hàng nào.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var order in orders)
+                    {
+                        <tr class="border-b transition-colors hover:bg-muted/50">
+                            <td class="p-4 font-medium">@order.Id.Substring(0, 8)...</td>
+                            <td class="p-4">@order.CustomerName</td>
+                            <td class="p-4">@order.TotalPrice.ToString("N0") ₫</td>
+                            <td class="p-4">
+                                <span class="@GetBadgeClass(order.Status)">@GetStatusLabel(order.Status)</span>
+                            </td>
+                            <td class="p-4">@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    }
+                }
             </tbody>
         </table>
     </div>
@@ -46,27 +51,28 @@
 @code {
     private List<OrderDto>? orders;
 
-    protected override async Task OnInitializedAsync() {
+    protected override async Task OnInitializedAsync()
+    {
         orders = await OrderService.GetCurrentOrders();
+        StateHasChanged(); // đảm bảo component render lại
     }
 
-    private string GetStatusLabel(string status) {
-        return status switch {
-            "Pending" => "Chờ xử lý",
-            "Paid" => "Đã thanh toán",
-            "Canceled" => "Đã hủy",
-            _ => status
+    private string GetStatusLabel(string status) => status switch
+    {
+        "Pending" => "Chờ xử lý",
+        "Paid" => "Đã thanh toán",
+        "Canceled" => "Đã hủy",
+        _ => status
+    };
+
+    private string GetBadgeClass(string status)
+    {
+        return status switch
+        {
+            "Pending" => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-yellow-100 text-yellow-800",
+            "Paid" => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-green-100 text-green-800",
+            "Canceled" => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-100 text-red-800",
+            _ => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-gray-100 text-gray-800"
         };
     }
-
-    private string GetBadgeClass(string status) {
-        return CssUtils.Cn(
-            "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-            status == "Pending" ? "bg-yellow-100 text-yellow-800" :
-            status == "Paid" ? "bg-green-100 text-green-800" :
-            "bg-red-100 text-red-800"
-        );
-    }
-
-
 }
