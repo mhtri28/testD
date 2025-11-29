@@ -10,89 +10,50 @@
 @inject IToastService ToastService
 
 <div class="p-6 space-y-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 class="text-2xl font-bold tracking-tight">Quản lý sản phẩm</h1>
+        <Button OnClick="OpenAddDialog">
+            <Icon Size="16" Class="mr-2">
+                <path d="M5 12h14"/>
+                <path d="M12 5v14"/>
+            </Icon>
+            Thêm mới
+        </Button>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="flex gap-2 w-full sm:w-auto">
+            <Input @bind-Value="searchTerm" @bind-Value:after="HandleSearch" Class="max-w-xs"
+                   placeholder="Tìm sản phẩm, barcode..."/>
 
-    <div class="flex flex-col gap-4">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <h1 class="text-2xl font-bold tracking-tight">Quản lý sản phẩm</h1>
-            <div class="flex gap-2 w-full sm:w-auto">
-                <Button OnClick="OpenAddDialog">
-                    <Icon Size="16" Class="mr-2">
-                        <path d="M5 12h14"/>
-                        <path d="M12 5v14"/>
-                    </Icon>
-                    Thêm mới
-                </Button>
-            </div>
+            <NativeSelect @bind-Value="filterUnit"
+                          @bind-Value:after="HandleSearch"
+                          Style="width:160px; min-width:160px;">
+                <option value="">Tất cả đơn vị</option>
+                @foreach (var u in availableUnits) {
+                    <option value="@u">@u</option>
+                }
+            </NativeSelect>
+            
+            <Input @bind-Value="filterMinPrice" @bind-Value:after="HandleSearch" Type="number"
+                   Style="width:160px; min-width:160px;"
+                   placeholder="Giá từ..."/>
+            
+            <Input @bind-Value="filterMaxPrice" @bind-Value:after="HandleSearch" Type="number"
+                   Style="width:160px; min-width:160px;"
+                   placeholder="Giá đến..."/>
+
+            <Button Variant="outline" OnClick="ResetFilters">
+                <Icon Size="16" Class="mr-2">
+                    <path d="M21 2v6h-6"/>
+                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/>
+                    <path d="M3 22v-6h6"/>
+                    <path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
+                </Icon>
+                Làm mới
+            </Button>
+            
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div class="space-y-2">
-                <Label>Tìm kiếm</Label>
-                <Input @bind-Value="searchTerm" @bind-Value:after="HandleSearch"
-                       placeholder="Tên sản phẩm hoặc barcode..."/>
-            </div>
-
-            <div class="space-y-2">
-                <Label>Đơn vị</Label>
-                <NativeSelect @bind-Value="filterUnit" @bind-Value:after="HandleSearch">
-                    <option value="">-- Tất cả đơn vị --</option>
-                    @foreach (var u in availableUnits) {
-                        <option value="@u">@u</option>
-                    }
-                </NativeSelect>
-            </div>
-
-            <div class="space-y-2">
-                <Label>&nbsp;</Label>
-                <div class="flex gap-2">
-                    <Button OnClick="() => showAdvancedFilter = !showAdvancedFilter" Variant="outline" Class="flex-1">
-                        <Icon Size="16" Class="mr-2">
-                            <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>
-                        </Icon>
-                        Lọc theo giá
-                    </Button>
-                    @if (searchTerm != "" || filterUnit != "" || filterMinPrice != null || filterMaxPrice != null) {
-                        <Button OnClick="ClearFilters" Variant="outline">
-                            <Icon Size="16">
-                                <path d="M18 6 6 18"/>
-                                <path d="m6 6 12 12"/>
-                            </Icon>
-                        </Button>
-                    }
-                </div>
-            </div>
-        </div>
-
-        @if (showAdvancedFilter) {
-            <div class="rounded-md border bg-card p-4 shadow-sm">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="space-y-2">
-                        <Label>Giá tối thiểu (đ)</Label>
-                        <Input @bind-Value="filterMinPrice" @bind-Value:after="HandleSearch" Type="number"
-                               placeholder="0"/>
-                    </div>
-
-                    <div class="space-y-2">
-                        <Label>Giá tối đa (đ)</Label>
-                        <Input @bind-Value="filterMaxPrice" @bind-Value:after="HandleSearch" Type="number"
-                               placeholder="Không giới hạn"/>
-                    </div>
-                </div>
-
-                <div class="flex justify-end gap-2 mt-4">
-                    <Button Variant="outline" OnClick="() => { filterMinPrice = null; filterMaxPrice = null; HandleSearch(); }" Size="sm">
-                        Xóa lọc giá
-                    </Button>
-                    <Button OnClick="HandleSearch" Size="sm">
-                        <Icon Size="14" Class="mr-2">
-                            <circle cx="11" cy="11" r="8"/>
-                            <path d="m21 21-4.3-4.3"/>
-                        </Icon>
-                        Áp dụng
-                    </Button>
-                </div>
-            </div>
-        }
     </div>
 
 
@@ -106,17 +67,18 @@
                     <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Barcode</th>
                     <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Giá</th>
                     <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Đơn vị</th>
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Số lượng</th>
                     <th class="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Hành động</th>
                 </tr>
                 </thead>
                 <tbody>
                 @if (isLoading) {
                     <tr>
-                        <td colspan="6" class="p-4 text-center">Đang tải...</td>
+                        <td colspan="7" class="p-4 text-center">Đang tải...</td>
                     </tr>
                 } else if (!products.Any()) {
                     <tr>
-                        <td colspan="6" class="p-4 text-center text-muted-foreground">Không có sản phẩm nào.</td>
+                        <td colspan="7" class="p-4 text-center text-muted-foreground">Không có sản phẩm nào.</td>
                     </tr>
                 } else {
                     @foreach (var p in products) {
@@ -131,6 +93,19 @@
                             <td class="p-4">@p.Barcode</td>
                             <td class="p-4">@p.Price.ToString("N0") đ</td>
                             <td class="p-4">@p.Unit</td>
+                            <td class="p-4">
+                                <span class="@(p.Quantity <= 10 
+                                    ? "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-100 text-red-800" 
+                                    : p.Quantity <= 50 
+                                        ? "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-yellow-100 text-yellow-800" 
+                                        : "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-green-100 text-green-800")">
+                                    @p.Quantity.ToString("N0")
+                                    @if (p.Quantity <= 10)
+                                    {
+                                        <span class="ml-1">⚠️</span>
+                                    }
+                                </span>
+                            </td>
                             <td class="p-4 text-right">
                                 <Button Variant="ghost" Size="icon" OnClick="() => OpenEditDialog(p)">
                                     <Icon Size="16">
@@ -217,7 +192,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-2 gap-4">
                     <div class="space-y-2">
                         <Label>Giá</Label>
                         <Input @bind-Value="editingProduct.Price" Type="number"/>
@@ -232,6 +207,11 @@
                         <Label>Barcode</Label>
                         <Input @bind-Value="editingProduct.Barcode"/>
                         <ValidationMessage For="() => editingProduct.Barcode" class="text-xs text-destructive"/>
+                    </div>
+                    <div class="space-y-2">
+                        <Label>Số lượng tồn kho</Label>
+                        <Input @bind-Value="editingProduct.Quantity" Type="number" placeholder="0"/>
+                        <ValidationMessage For="() => editingProduct.Quantity" class="text-xs text-destructive"/>
                     </div>
                 </div>
             </div>
@@ -264,9 +244,6 @@
     private readonly int pageSize = 10;
     private int totalPage = 1;
     private string searchTerm = "";
-
-    // Advanced filters
-    private bool showAdvancedFilter = false;
     private string filterUnit = "";
     private decimal? filterMinPrice = null;
     private decimal? filterMaxPrice = null;
@@ -309,7 +286,7 @@
         await LoadData();
     }
 
-    private async Task ClearFilters() {
+    private async Task ResetFilters() {
         searchTerm = "";
         filterUnit = "";
         filterMinPrice = null;
@@ -333,7 +310,7 @@
     private void OpenEditDialog(ProductDto p) {
         editingProduct = new ProductDto {
             Id = p.Id, ProductName = p.ProductName, CategoryId = p.CategoryId, SupplierId = p.SupplierId,
-            Price = p.Price, Unit = p.Unit, Barcode = p.Barcode, Url = p.Url
+            Price = p.Price, Unit = p.Unit, Barcode = p.Barcode, Url = p.Url, Quantity = p.Quantity
         };
         isEditMode = true;
         isDialogOpen = true;
