@@ -1,0 +1,396 @@
+﻿@page "/client/orders"
+@inject NavigationManager Nav
+
+<div class="max-w-6xl mx-auto px-4 py-5">
+
+    <div class="flex gap-8">
+
+        <!-- SIDEBAR -->
+        <div class="w-48 flex flex-col">
+            <button type="button"
+                    class="inline-flex cursor-pointer items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-blue-600 bg-white hover:bg-blue-500 hover:text-white transition shadow-sm hover:shadow-md"
+                    @onclick='() => Nav.NavigateTo("/")'>
+                <Icon Size="14">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                          d="M15 19l-7-7 7-7" />
+                </Icon>
+                <span>Đặt món</span>
+            </button>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="flex-1 space-y-4">
+
+            <h2 class="text-2xl font-bold">Đơn hàng của tôi</h2>
+
+            <!-- Tabs -->
+            <div class="flex w-full border-b text-gray-600 text-sm font-medium">
+                @foreach (var t in Tabs)
+                {
+                    <button class="flex-1 cursor-pointer hover:text-blue-600 text-center px-2 py-3 transition-colors duration-150 @GetTabClass(t)"
+                            @onclick="() => SelectTab(t)">
+                        @t
+                    </button>
+                }
+            </div>
+
+            <!-- ORDER LIST -->
+            @if (IsLoading)
+            {
+                <div class="text-gray-500 text-center py-10">Đang tải dữ liệu...</div>
+            }
+            else if (Orders.Items == null || Orders.Items.Count == 0)
+            {
+                <div class="text-gray-500">Không có đơn hàng.</div>
+            }
+            else
+            {
+                <div class="space-y-4">
+                    @foreach (var order in Orders.Items)
+                    {
+                        var firstItem = order.Items?.FirstOrDefault();
+                        var productCount = order.Items?.Count ?? 1;
+                
+                        <div class="border rounded-xl p-4 bg-white shadow-sm hover:shadow-md hover:-translate-y-[2px] transition-all">
+                
+                            <!-- Header -->
+                            <div class="flex justify-between items-center pb-3 border-b">
+                                <div class="text-sm text-gray-700">
+                                    <span class="font-medium">Mã đơn:</span>
+                                    <span class="text-gray-800">@order.Id</span>
+                                </div>
+                
+                                @switch (order.StatusText)
+                                {
+                                    case "Pending":
+                                        <span class="px-2.5 py-1 text-xs font-semibold rounded-md text-white" style="background:#EAB308">
+                                            Đang xử lý
+                                        </span>
+                                        break;
+                
+                                    case "Paid":
+                                        <span class="px-2.5 py-1 text-xs font-semibold rounded-md text-white" style="background:#22C55E">
+                                            Đã trả tiền
+                                        </span>
+                                        break;
+                
+                                    case "Canceled":
+                                        <span class="px-2.5 py-1 text-xs font-semibold rounded-md text-white" style="background:#EF4444">
+                                            Đã hủy
+                                        </span>
+                                        break;
+                                }
+                            </div>
+                
+                            <!-- Products (first item + more count) -->
+                            <div class="flex items-center gap-3 mt-3">
+                
+                                <img src="@(firstItem?.ImageUrl)"
+                                     class="rounded-md object-cover w-[70px] h-[70px]" />
+                
+                                <div class="flex-1">
+                                    <div class="font-medium text-gray-800 leading-tight">
+                                        @firstItem?.ProductName
+                                    </div>
+                                    <div class="text-gray-500 text-xs mt-1">
+                                        x @firstItem?.Quantity
+                                    </div>
+                
+                                    @if (productCount > 1)
+                                    {
+                                        <div class="text-gray-400 text-xs mt-1">
+                                            + @((productCount - 1)) sản phẩm khác
+                                        </div>
+                                    }
+                                </div>
+                
+                                <div class="text-right font-semibold text-sm text-gray-700">
+                                    @FormatCurrency(firstItem?.Price ?? 0) đ
+                                </div>
+                            </div>
+                
+                            <!-- Footer -->
+                            <div class="flex justify-between items-center mt-4 pt-3 border-t">
+                                <div></div>
+                
+                                <div class="text-right">
+                                    <div class="flex items-center justify-end gap-2">
+                                        <div class="text-xs text-gray-500">Tổng tiền:</div>
+                                        <div class="text-lg font-bold text-gray-900">
+                                            @FormatCurrency(order.TotalAmount) đ
+                                        </div>
+                                    </div>
+                
+                                    <button class="px-4 py-1.5 mt-3 cursor-pointer rounded-md border border-blue-600
+                                                   text-blue-600 hover:bg-blue-600 hover:text-white text-sm transition"
+                                            @onclick="() => OpenDetail(order)">
+                                        Xem chi tiết
+                                    </button>
+                                </div>
+                            </div>
+                
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- PAGINATION -->
+            @if (Orders.TotalPages > 1)
+            {
+                <div class="flex justify-center mt-6">
+                    <div class="flex items-center gap-2">
+
+                        <button class="px-3 py-1.5 border rounded-md text-sm @(Orders.CurrentPage == 1 ? "text-gray-400 bg-gray-100" : "hover:bg-gray-50")"
+                                disabled="@(Orders.CurrentPage == 1)"
+                                @onclick="() => LoadPage(Orders.CurrentPage - 1)">
+                            Trước
+                        </button>
+
+                        @for (int i = 1; i <= Orders.TotalPages; i++)
+                        {
+                            <button class="px-3 py-1.5 border rounded-md text-sm
+                                           @(i == Orders.CurrentPage 
+                                               ? "bg-[#2563EB] text-white border-[#2563EB]" 
+                                               : "hover:bg-gray-50")"
+                                    @onclick="() => LoadPage(i)">
+                                @i
+                            </button>
+                        }
+
+                        <button class="px-3 py-1.5 border rounded-md text-sm @(Orders.CurrentPage == Orders.TotalPages ? "text-gray-400 bg-gray-100" : "hover:bg-gray-50")"
+                                disabled="@(Orders.CurrentPage == Orders.TotalPages)"
+                                @onclick="() => LoadPage(Orders.CurrentPage + 1)">
+                            Sau
+                        </button>
+
+                    </div>
+                </div>
+            }
+
+            <!-- DIALOG -->
+            @if (IsDetailOpen && SelectedOrder != null)
+            {
+                <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+
+                    <div class="bg-white w-full max-w-xl rounded-lg shadow-xl p-6 animate-fadeIn">
+
+                        <!-- Header -->
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold">Chi tiết đơn hàng</h3>
+                            <button class="text-gray-500 cursor-pointer hover:text-gray-700 text-lg"
+                                    @onclick="CloseDetail">✕</button>
+                        </div>
+
+                        <!-- Order Info -->
+                        <div class="flex justify-between items-center space-y-2 mb-4">
+                            <div class="text-sm text-gray-600">
+                                <span class="font-medium">Mã đơn:</span>
+                                @SelectedOrder.Id
+                            </div>
+
+                            <div>
+                                @switch (SelectedOrder.StatusText)
+                                {
+                                    case "Pending":
+                                        <span class="px-3 py-1 text-sm text-white rounded-md"
+                                              style="background:#EAB308">Đang xử lý</span>
+                                        break;
+                                    case "Paid":
+                                        <span class="px-3 py-1 text-sm text-white rounded-md"
+                                              style="background:#22C55E">Đã trả tiền</span>
+                                        break;
+                                    case "Canceled":
+                                        <span class="px-3 py-1 text-sm text-white rounded-md"
+                                              style="background:#EF4444">Đã hủy</span>
+                                        break;
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Products -->
+                        <div class="space-y-3 max-h-64 overflow-y-auto pr-1">
+
+                            @foreach (var p in SelectedOrder.Items)
+                            {
+                                <div class="flex items-center gap-3 border rounded-md p-2">
+
+                                    <img src="@p.ImageUrl" class="rounded object-cover"
+                                         style="width:70px;height:70px" />
+
+                                    <div class="flex-1">
+                                        <div class="font-semibold">@p.ProductName</div>
+                                        <div class="text-sm text-gray-500">x @p.Quantity</div>
+                                    </div>
+
+                                    <div class="font-semibold text-right">
+                                        @FormatCurrency(p.Price) đ
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- Total -->
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 font-medium">Tổng tiền:</span>
+                            <span class="text-lg font-bold">@FormatCurrency(SelectedOrder.TotalAmount) đ</span>
+                        </div>
+
+                        <!-- Button Close -->
+                        <div class="mt-4 text-right">
+                            <button class="px-4 py-2 cursor-pointer rounded-md bg-gray-200 hover:bg-gray-300"
+                                    @onclick="CloseDetail">
+                                Đóng
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
+
+
+@code {
+
+    // Tabs
+    string SelectedTab = "Tất cả đơn";
+    List<string> Tabs = new() { "Tất cả đơn", "Đang xử lý", "Đã trả tiền", "Đã hủy" };
+
+    // API Pagination Result
+    PagedResult<OrderCardDto> Orders = new();
+    bool IsLoading = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPage(1);
+    }
+
+    async Task LoadPage(int page)
+    {
+        IsLoading = true;
+
+        // GIẢ LẬP GỌI API ======================================
+        await Task.Delay(500); // fake latency
+        
+        Orders = FakeApiGetOrders(page, SelectedTab);
+        // =====================================================
+
+        IsLoading = false;
+    }
+
+    void SelectTab(string tab)
+    {
+        SelectedTab = tab;
+        LoadPage(1); // Reset về trang 1 khi đổi tab
+    }
+
+    string GetTabClass(string tab)
+        => SelectedTab == tab
+        ? "border-b-2 border-blue-600 text-blue-600 font-medium"
+        : "text-gray-500";
+
+    string FormatCurrency(decimal value) => value.ToString("N0");
+
+    // ===================== MOCK API =========================
+
+    PagedResult<OrderCardDto> FakeApiGetOrders(int page, string status)
+    {
+        int pageSize = 5;
+        var rnd = new Random();
+
+        var all = Enumerable.Range(1, 18).Select(i =>
+        {
+            // Random số sản phẩm trong đơn (1 → 3)
+            int productCount = rnd.Next(1, 4);
+
+            var products = Enumerable.Range(1, productCount).Select(p => new OrderProductDto(
+                name: $"Sản phẩm {i}-{p}",
+                img: $"https://picsum.photos/200?random={i * 10 + p}",
+                p: rnd.Next(10000, 50000),  // giá random 10k → 50k
+                q: rnd.Next(1, 4)           // quantity 1 → 3
+            )).ToList();
+
+            decimal total = products.Sum(x => x.Price * x.Quantity);
+
+            return new OrderCardDto
+            {
+                Id = Guid.NewGuid(),
+                StatusText = i % 3 == 0 ? "Paid" :
+                    i % 2 == 0 ? "Pending" :
+                    "Canceled",
+                TotalAmount = total,
+                Items = products
+            };
+        }).ToList();
+
+        // Filter theo tab
+        if (status != "Tất cả đơn")
+            all = all.Where(x => x.StatusText == status).ToList();
+
+        int totalOrders = all.Count;
+        int totalPages = (int)Math.Ceiling(totalOrders / (double)pageSize);
+
+        var items = all.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+        return new PagedResult<OrderCardDto>
+        {
+            CurrentPage = page,
+            TotalPages = totalPages,
+            Items = items
+        };
+    }
+
+    // Models ==================================================
+    public class PagedResult<T>
+    {
+        public int CurrentPage { get; set; }
+        public int TotalPages { get; set; }
+        public List<T> Items { get; set; }
+    }
+
+    public class OrderCardDto
+    {
+        public Guid Id { get; set; }
+        public string StatusText { get; set; }
+        public decimal TotalAmount { get; set; }
+        public List<OrderProductDto> Items { get; set; }
+    }
+
+    public class OrderProductDto
+    {
+        public string ProductName { get; set; }
+        public string ImageUrl { get; set; }
+        public decimal Price { get; set; }
+        public int Quantity { get; set; }
+
+        public OrderProductDto() { }
+        public OrderProductDto(string name, string img, decimal p, int q)
+        {
+            ProductName = name;
+            ImageUrl = img;
+            Price = p;
+            Quantity = q;
+        }
+    }
+    
+    // Dialog
+    bool IsDetailOpen = false;
+    OrderCardDto? SelectedOrder = null;
+
+    void OpenDetail(OrderCardDto order)
+    {
+        SelectedOrder = order;
+        IsDetailOpen = true;
+    }
+
+    void CloseDetail()
+    {
+        SelectedOrder = null;
+        IsDetailOpen = false;
+    }
+
+}
