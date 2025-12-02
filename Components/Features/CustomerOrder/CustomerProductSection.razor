@@ -1,0 +1,118 @@
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@using Dotnet20Blazor.State
+@inject IProductService ProductService
+@inject ICategoryService CategoryService
+
+<div class="h-full flex flex-col">
+
+    <div class="p-4 border-b flex flex-wrap gap-3 items-center bg-white dark:bg-card">
+        <Input @bind-Value="searchTerm"
+               @bind-Value:after="HandleSearch"
+               placeholder="Tìm sản phẩm..."
+               Class="flex-1 min-w-[200px]"/>
+
+        <NativeSelect @bind-Value="selectedCategory" @bind-Value:after="HandleSearch" Class="w-48">
+            <option value="All">Tất cả danh mục</option>
+            @foreach (var cat in categories) {
+                <option value="@cat.Id">@cat.CategoryName</option>
+            }
+        </NativeSelect>
+    </div>
+
+
+    <div class="flex-1 overflow-y-auto p-4 bg-gray-50/50 dark:bg-background">
+        @if (isLoading) {
+            <div class="flex h-full items-center justify-center">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+        } else if (!products.Any()) {
+            <div class="text-center text-muted-foreground mt-10">Không tìm thấy sản phẩm nào.</div>
+        } else {
+            <div class="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 pb-4">
+                @foreach (var product in products) {
+                    <CustomerProductCard Product="@product" OnAddToCart="HandleAddToCart"/>
+                }
+            </div>
+        }
+    </div>
+
+
+    <div class="p-3 border-t bg-white dark:bg-card">
+        <div class="flex justify-center items-center gap-4">
+
+            <Button Variant="outline" OnClick="PrevPage" disabled="@(currentPage <= 1)">
+                <Icon Size="16" Class="mr-1">
+                    <path d="m15 18-6-6 6-6"/>
+                </Icon>
+                Trước
+            </Button>
+
+            <span class="text-sm font-medium">Trang @currentPage / @totalPage</span>
+
+            <Button Variant="outline" OnClick="NextPage" disabled="@(currentPage >= totalPage)">
+                Sau
+                <Icon Size="16" Class="ml-1">
+                    <path d="m9 18 6-6-6-6"/>
+                </Icon>
+            </Button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter] public CustomerOrderState OrderState { get; set; } = default!;
+
+    private List<ProductDto> products = new();
+    private List<CategoryDto> categories = new();
+    private bool isLoading = true;
+
+    private int currentPage = 1;
+    private readonly int pageSize = 12;
+    private int totalPage = 1;
+    private string searchTerm = "";
+    private string selectedCategory = "All";
+
+    protected override async Task OnInitializedAsync() {
+        await LoadCategories();
+        await LoadProducts();
+    }
+
+    private async Task LoadCategories() {
+        var res = await CategoryService.GetCategories(1, 100);
+        categories = res.Data ?? new List<CategoryDto>();
+    }
+
+    private async Task LoadProducts() {
+        isLoading = true;
+
+        var res = await ProductService.GetProducts(currentPage, pageSize, searchTerm, selectedCategory);
+        products = res.Data ?? new List<ProductDto>();
+        if (res.Meta != null) totalPage = res.Meta.TotalPage;
+        
+        isLoading = false;
+    }
+
+    private async Task HandleSearch() {
+        currentPage = 1;
+        await LoadProducts();
+    }
+
+    private async Task PrevPage() {
+        if (currentPage > 1) {
+            currentPage--;
+            await LoadProducts();
+        }
+    }
+
+    private async Task NextPage() {
+        if (currentPage < totalPage) {
+            currentPage++;
+            await LoadProducts();
+        }
+    }
+
+    private void HandleAddToCart(ProductDto product) {
+        OrderState.AddToCart(product);
+    }
+}
