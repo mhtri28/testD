@@ -1,0 +1,180 @@
+@page "/customer-order"
+@using Dotnet20Blazor.Components.Features.CustomerOrder
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@using Dotnet20Blazor.State
+@layout EmptyLayout
+
+@inject CustomerOrderState OrderState
+@inject IOrderService OrderService
+@inject ICustomerService CustomerService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Đặt hàng - Cửa hàng</PageTitle>
+
+<CascadingValue Value="OrderState">
+    <div class="flex h-screen w-full overflow-hidden bg-gray-100 dark:bg-background text-foreground">
+
+        <div class="flex-1 flex flex-col h-full min-w-0">
+
+            <div class="h-16 border-b flex items-center px-4 justify-between bg-white dark:bg-card shadow-sm z-10">
+                <a href="/dashboard"
+                   class="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                    <Icon Size="18">
+                        <path d="m12 19-7-7 7-7"/>
+                        <path d="M19 12H5"/>
+                    </Icon>
+                    <span>Về Dashboard</span>
+                </a>
+                <div class="font-bold text-xl tracking-tight">Đặt hàng</div>
+                <div class="w-24 flex justify-end">
+                </div>
+            </div>
+
+
+            <div class="flex-1 overflow-hidden relative">
+                <CustomerProductSection/>
+            </div>
+        </div>
+
+
+        <div class="w-[400px] flex flex-col h-full bg-white dark:bg-card shadow-2xl z-20 border-l border-border">
+            <CustomerCart OnCheckout="OpenCheckoutDialog"/>
+        </div>
+    </div>
+</CascadingValue>
+
+<!-- Checkout Dialog -->
+<CustomerCheckoutDialog 
+    @bind-IsOpen="isCheckoutOpen"
+    GrandTotal="OrderState.Totals.GrandTotal"
+    OnConfirm="HandleCheckoutConfirm"/>
+
+<!-- Processing Dialog -->
+<ProcessingDialog IsOpen="isProcessing"/>
+
+<!-- Success Dialog -->
+<CustomerOrderSuccessDialog
+    @bind-IsOpen="isSuccessOpen"
+    GrandTotal="OrderState.Totals.GrandTotal"
+    OrderId="@lastOrderId"
+    PaymentMethod="@lastPaymentMethod"
+    OnNewOrder="ResetOrder"/>
+
+@code {
+    private bool isCheckoutOpen;
+    private bool isProcessing;
+    private bool isSuccessOpen;
+
+    private string lastOrderId = "";
+    private string lastPaymentMethod = "";
+
+    protected override void OnInitialized() {
+        OrderState.OnChange += StateHasChanged;
+    }
+
+    public void Dispose() {
+        OrderState.OnChange -= StateHasChanged;
+    }
+
+    private void OpenCheckoutDialog() {
+        if (!OrderState.CartItems.Any()) {
+            JS.InvokeVoidAsync("alert", "Giỏ hàng trống!");
+            return;
+        }
+
+        isCheckoutOpen = true;
+    }
+
+    private async Task HandleCheckoutConfirm(CustomerCheckoutInfo info) {
+        isCheckoutOpen = false;
+        isProcessing = true;
+        StateHasChanged();
+
+        try {
+            // 1. Create or find customer
+            var customerResult = await FindOrCreateCustomer(info);
+            if (customerResult == null) {
+                throw new Exception("Không thể tạo thông tin khách hàng");
+            }
+
+            // 2. Create order
+            var createOrderReq = new CreateOrderRequest {
+                CustomerId = customerResult.Id,
+                Items = OrderState.CartItems.Select(i => new CreateOrderItemRequest {
+                    ProductId = i.ProductId,
+                    Quantity = i.Quantity
+                }).ToList()
+            };
+
+            var orderRes = await OrderService.CreateOrder(createOrderReq);
+            if (orderRes.Data == null || string.IsNullOrEmpty(orderRes.Data.Id)) {
+                throw new Exception(orderRes.Message ?? "Lỗi tạo đơn hàng.");
+            }
+
+            lastOrderId = orderRes.Data.Id;
+            lastPaymentMethod = info.PaymentMethod;
+
+            // 3. Create payment
+            var grandTotal = OrderState.Totals.GrandTotal;
+            var payReq = new PaymentCreateDto {
+                OrderId = lastOrderId,
+                PaymentMethod = info.PaymentMethod,
+                TenderedAmount = grandTotal,
+                ChangeDue = 0
+            };
+
+            var payRes = await OrderService.CreatePayment(payReq);
+
+            // 4. Handle payment method
+            if (info.PaymentMethod == "BankTransfer") {
+                var redirectUrl = payRes.Data;
+                if (!string.IsNullOrEmpty(redirectUrl) && redirectUrl.StartsWith("http")) {
+                    Navigation.NavigateTo(redirectUrl, true);
+                } else {
+                    throw new Exception("Không nhận được link thanh toán chuyển khoản.");
+                }
+            } else {
+                isSuccessOpen = true;
+            }
+        } catch (Exception ex) {
+            await JS.InvokeVoidAsync("alert", $"Lỗi: {ex.Message}");
+        } finally {
+            isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task<CustomerDto?> FindOrCreateCustomer(CustomerCheckoutInfo info) {
+        try {
+            // Try to find existing customer by phone
+            var existingResult = await CustomerService.GetAllCustomers(1, 1000);
+            var existing = existingResult.Data?.FirstOrDefault(c => c.Phone == info.Phone);
+            
+            if (existing != null) {
+                return existing;
+            }
+
+            // Create new customer
+            var newCustomer = new CustomerDto {
+                Name = info.Name,
+                Phone = info.Phone,
+                Email = info.Email,
+                Address = info.Address
+            };
+
+            var createResult = await CustomerService.CreateCustomerWithResponse(newCustomer);
+            return createResult.Data;
+        } catch {
+            return null;
+        }
+    }
+
+    private void ResetOrder() {
+        isSuccessOpen = false;
+        OrderState.ClearCart();
+        lastOrderId = "";
+        lastPaymentMethod = "";
+    }
+}

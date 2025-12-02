@@ -9,7 +9,7 @@ public interface IOrderService
     Task<List<OrderDto>> GetCurrentOrders();
 
     Task<ApiResponse<List<OrderDto>>> GetAllOrders(int page, int pageSize, string customerName = "",
-      string status = "All", DateTime? fromDate = null, DateTime? toDate = null);
+      string status = "All", DateTime? fromDate = null, DateTime? toDate = null, string paymentMethod = "All");
 
     Task<OrderDto?> GetOrderById(string id);
     Task<ApiResponse<OrderDto>> CreateOrder(CreateOrderRequest request);
@@ -42,7 +42,7 @@ public class OrderService : IOrderService
 
 
     public async Task<ApiResponse<List<OrderDto>>> GetAllOrders(int page, int pageSize, string customerName = "",
-      string status = "All", DateTime? fromDate = null, DateTime? toDate = null)
+      string status = "All", DateTime? fromDate = null, DateTime? toDate = null, string paymentMethod = "All")
     {
         var query = new List<string> {
       $"page={page}",
@@ -55,6 +55,10 @@ public class OrderService : IOrderService
             query.Add($"customerName={customerName}");
         }
 
+        if (paymentMethod != "All")
+        {
+            query.Add($"paymentMethod={paymentMethod}");
+        }
 
         if (fromDate.HasValue)
         {

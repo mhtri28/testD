@@ -38,6 +38,7 @@ builder.Services.AddScoped<IPromotionService, PromotionService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<PosState>();
+builder.Services.AddScoped<CustomerOrderState>();
 builder.Services.AddScoped<ILogisticService, LogisticService>();
 
 
