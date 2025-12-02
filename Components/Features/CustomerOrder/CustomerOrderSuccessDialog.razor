@@ -1,0 +1,84 @@
+@using Dotnet20Blazor.Models
+
+<Dialog IsOpen="@IsOpen" Title="" Class="max-w-md">
+    <div class="text-center py-8 space-y-6">
+        <!-- Success Icon -->
+        <div class="mx-auto w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center animate-bounce">
+            <Icon Size="40" Class="text-green-600 dark:text-green-400">
+                <polyline points="20 6 9 17 4 12"/>
+            </Icon>
+        </div>
+
+        <!-- Success Message -->
+        <div>
+            <h3 class="text-2xl font-bold text-gray-900 dark:text-foreground mb-2">
+                Đặt hàng thành công!
+            </h3>
+            <p class="text-muted-foreground">
+                Cảm ơn bạn đã đặt hàng. Chúng tôi sẽ liên hệ sớm nhất.
+            </p>
+        </div>
+
+        <!-- Order Details -->
+        <div class="bg-gray-50 dark:bg-muted/30 rounded-xl p-4 space-y-3 text-sm">
+            <div class="flex justify-between">
+                <span class="text-muted-foreground">Mã đơn hàng:</span>
+                <span class="font-mono font-bold text-primary">@OrderId</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-muted-foreground">Tổng tiền:</span>
+                <span class="font-bold">@GrandTotal.ToString("N0") ₫</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-muted-foreground">Thanh toán:</span>
+                <span class="font-semibold">@GetPaymentMethodText(PaymentMethod)</span>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-3 pt-4">
+            <Button Class="w-full h-12 font-semibold" OnClick="OnNewOrder">
+                <Icon Size="18" Class="mr-2">
+                    <circle cx="8" cy="21" r="1"/>
+                    <circle cx="19" cy="21" r="1"/>
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                </Icon>
+                Tiếp tục mua sắm
+            </Button>
+            
+            <Button Variant="outline" Class="w-full h-12" OnClick="ViewOrders">
+                <Icon Size="18" Class="mr-2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </Icon>
+                Xem đơn hàng của tôi
+            </Button>
+        </div>
+    </div>
+</Dialog>
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+    [Parameter] public decimal GrandTotal { get; set; }
+    [Parameter] public string OrderId { get; set; } = "";
+    [Parameter] public string PaymentMethod { get; set; } = "";
+    [Parameter] public EventCallback OnNewOrder { get; set; }
+
+    private string GetPaymentMethodText(string method) {
+        return method switch {
+            "Cash" => "Tiền mặt (COD)",
+            "BankTransfer" => "Chuyển khoản",
+            _ => method
+        };
+    }
+
+    private async Task ViewOrders() {
+        IsOpen = false;
+        await IsOpenChanged.InvokeAsync(false);
+        // TODO: Navigate to customer orders page
+    }
+}
