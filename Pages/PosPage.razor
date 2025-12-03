@@ -46,7 +46,7 @@
 </CascadingValue>
 
 
-<PaymentMethodDialog
+<PaymentMethodDialog 
     @bind-IsOpen="isPaymentOpen"
     GrandTotal="PosState.Totals.GrandTotal"
     OnConfirm="HandlePaymentConfirm"/>
@@ -90,6 +90,10 @@
 
         isPaymentOpen = true;
     }
+    private void OnPaymentDialogChanged(bool value)
+    {
+        isPaymentOpen = value;
+    }
 
     private async Task HandlePaymentConfirm((string customerId, string method) data) {
         isPaymentOpen = false;
@@ -114,14 +118,13 @@
             lastMethod = data.method;
 
 
-            var apiMethod = data.method == "VNPAY" ? "VnPay" : "Cash";
             var grandTotal = PosState.Totals.GrandTotal;
             lastTendered = grandTotal;
             lastChange = 0;
 
             var payReq = new PaymentCreateDto {
                 OrderId = lastOrderId,
-                PaymentMethod = apiMethod,
+                PaymentMethod = data.method,
                 TenderedAmount = lastTendered,
                 ChangeDue = lastChange
             };
@@ -129,12 +132,12 @@
             var payRes = await OrderService.CreatePayment(payReq);
 
 
-            if (apiMethod == "VnPay") {
+            if (data.method == "BankTransfer") {
                 var redirectUrl = payRes.Data;
                 if (!string.IsNullOrEmpty(redirectUrl) && redirectUrl.StartsWith("http")) {
                     Navigation.NavigateTo(redirectUrl, true);
                 } else {
-                    throw new Exception("Không nhận được link thanh toán VNPAY.");
+                    throw new Exception("Không nhận được link thanh toán chuyển khoản.");
                 }
             } else {
                 isSuccessOpen = true;
@@ -153,4 +156,4 @@
         lastOrderId = "";
     }
 
-}
+}}

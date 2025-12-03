@@ -32,7 +32,7 @@ public class PaymentCreateDto {
   public string OrderId { get; set; } = string.Empty;
 
 
-  public string PaymentMethod { get; set; } = "Cash";
+  public string PaymentMethod { get; set; } = string.Empty;
   public decimal TenderedAmount { get; set; }
   public decimal ChangeDue { get; set; }
 }

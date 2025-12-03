@@ -6,6 +6,7 @@ namespace Dotnet20Blazor.Services;
 public interface ICustomerService {
   Task<ApiResponse<List<CustomerDto>>> GetAllCustomers(int page, int pageSize, string searchTerm = "");
   Task<string> CreateCustomer(CustomerDto customer);
+  Task<ApiResponse<CustomerDto>> CreateCustomerWithResponse(CustomerDto customer);
   Task<string> UpdateCustomer(CustomerDto customer);
   Task<string> DeleteCustomer(string id);
 }
@@ -35,6 +36,20 @@ public class CustomerService : ICustomerService {
     }
 
     return "Lỗi khi thêm";
+  }
+
+  public async Task<ApiResponse<CustomerDto>> CreateCustomerWithResponse(CustomerDto customer) {
+    var response = await _http.PostAsJsonAsync("customer", customer);
+
+    if (response.IsSuccessStatusCode) {
+      var result = await response.Content.ReadFromJsonAsync<ApiResponse<CustomerDto>>();
+      return result ?? new ApiResponse<CustomerDto>();
+    }
+
+    return new ApiResponse<CustomerDto> { 
+      Status = 400,
+      Message = "Lỗi khi thêm khách hàng" 
+    };
   }
 
   public async Task<string> UpdateCustomer(CustomerDto customer) {

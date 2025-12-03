@@ -26,5 +26,9 @@ public class ProductDto {
   [Required(ErrorMessage = "Mã vạch là bắt buộc.")]
   public string Barcode { get; set; } = string.Empty;
 
+  [Required(ErrorMessage = "Số lượng là bắt buộc.")]
+  [Range(0, int.MaxValue, ErrorMessage = "Số lượng phải lớn hơn hoặc bằng 0.")]
+  public int Quantity { get; set; } = 0;
+
   public DateTime? CreatedAt { get; set; }
 }
