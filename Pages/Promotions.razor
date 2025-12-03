@@ -4,7 +4,6 @@
 @using Dotnet20Blazor.Utils
 @attribute [Authorize]
 @inject IPromotionService PromotionService
-@inject IJSRuntime JS
 @inject IToastService ToastService
 
 <div class="p-6 space-y-6">
@@ -210,73 +209,6 @@
                    CancelText="Không"
                    OnConfirm="ConfirmDelete"
                    IsProcessing="isCanceling" />
-    
-    @* <Dialog @bind-IsOpen="isDeleteDialogOpen" Class="max-w-xl"> *@
-    @*     <!-- Header --> *@
-    @*     <div class="flex items-center justify-between border-b pb-3"> *@
-    @*         <div class="flex items-center gap-2"> *@
-    @*             <Icon Size="18" Class="text-red-600"> *@
-    @*                 <path d="M10 2 2 20h16L10 2z" /> *@
-    @*                 <path d="M10 8v4" /> *@
-    @*                 <path d="M10 14h.01" /> *@
-    @*             </Icon> *@
-    @*             <h2 class="font-semibold text-lg">Xác nhận xóa khuyến mãi</h2> *@
-    @*         </div> *@
-    @*     </div> *@
-    @* *@
-    @*     <!-- Content --> *@
-    @*     <div class="py-5 space-y-4"> *@
-    @* *@
-    @*         <p> *@
-    @*             Bạn có chắc chắn muốn xóa khuyến mãi *@
-    @*             <span class="font-semibold">"@deletingPromo?.PromoCode"</span> không? *@
-    @*         </p> *@
-    @* *@
-    @*         <p class="text-red-600 text-sm"> *@
-    @*             Hành động này không thể hoàn tác. Tất cả thông tin liên quan đến khuyến mãi này sẽ bị vô hiệu hóa. *@
-    @*         </p> *@
-    @* *@
-    @*         <!-- Info box --> *@
-    @*         <div class="bg-gray-50 rounded-md p-4 grid grid-cols-2 gap-y-3 text-sm"> *@
-    @* *@
-    @*             <div><span class="font-semibold">Mã KM:</span></div> *@
-    @*             <div>@deletingPromo?.PromoCode</div> *@
-    @* *@
-    @*             <div><span class="font-semibold">Loại:</span></div> *@
-    @*             <div> *@
-    @*                 @(deletingPromo?.DiscountType == "Percent" *@
-    @*                     ? "Phần trăm (%)" *@
-    @*                     : "Số tiền (VNĐ)") *@
-    @*             </div> *@
-    @* *@
-    @*             <div><span class="font-semibold">Giá trị:</span></div> *@
-    @*             <div> *@
-    @*                 @(deletingPromo?.DiscountType == "Percent" *@
-    @*                     ? $"{deletingPromo?.DiscountValue}%" *@
-    @*                     : deletingPromo?.DiscountValue.ToString("N0") + " VNĐ") *@
-    @*             </div> *@
-    @* *@
-    @*             <div><span class="font-semibold">Ngày bắt đầu:</span></div> *@
-    @*             <div>@deletingPromo?.StartDate.ToString("dd/MM/yyyy")</div> *@
-    @* *@
-    @*             <div><span class="font-semibold">Ngày kết thúc:</span></div> *@
-    @*             <div>@deletingPromo?.EndDate.ToString("dd/MM/yyyy")</div> *@
-    @* *@
-    @*         </div> *@
-    @*     </div> *@
-    @* *@
-    @*     <!-- Footer --> *@
-    @*     <div class="flex justify-end gap-2 border-t pt-4"> *@
-    @*         <Button Variant="outline" OnClick="() => isDeleteDialogOpen = false"> *@
-    @*             Hủy *@
-    @*         </Button> *@
-    @* *@
-    @*         <Button Variant="destructive" OnClick="ConfirmDelete"> *@
-    @*             Xóa khuyến mãi *@
-    @*         </Button> *@
-    @*     </div> *@
-    @* *@
-    @* </Dialog> *@
 </div>
 
 @code {

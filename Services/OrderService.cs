@@ -18,6 +18,7 @@ public interface IOrderService
     Task<string> RemovePromotion(string id);
     Task<string> MarkAsPaid(string id);
     Task<string> CancelOrder(string id);
+    Task<ApiResponse<List<OrderDto>>> GetOrderHistory(int page, int pageSize,string status = "");
 }
 
 public class OrderService : IOrderService
@@ -129,5 +130,23 @@ public class OrderService : IOrderService
     private class OrderWrapper
     {
         public List<OrderDto> Orders { get; set; } = new(); // có setter
+    }
+    
+    public async Task<ApiResponse<List<OrderDto>>> GetOrderHistory(int page, int pageSize, string status = "")
+    {
+        var query = new List<string>
+        {
+            $"page={page}",
+            $"pageSize={pageSize}"
+        };
+
+        if (!string.IsNullOrEmpty(status))
+        {
+            query.Add($"status={status}");
+        }
+
+        var url = $"order/history?{string.Join("&", query)}";
+        var response = await _http.GetFromJsonAsync<ApiResponse<List<OrderDto>>>(url);
+        return response ?? new ApiResponse<List<OrderDto>>();
     }
 }

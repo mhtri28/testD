@@ -1,5 +1,9 @@
-﻿@page "/client/orders"
+﻿@page "/history-orders"
 @inject NavigationManager Nav
+@inject IOrderService OrderService
+@using Dotnet20Blazor.Services
+@using Dotnet20Blazor.Models
+@inject IConfiguration Config
 
 <div class="max-w-6xl mx-auto px-4 py-5">
 
@@ -45,90 +49,102 @@
             }
             else
             {
-                <div class="space-y-4">
+                <div class="space-y-3">
                     @foreach (var order in Orders.Items)
                     {
                         var firstItem = order.Items?.FirstOrDefault();
                         var productCount = order.Items?.Count ?? 1;
-                
-                        <div class="border rounded-xl p-4 bg-white shadow-sm hover:shadow-md hover:-translate-y-[2px] transition-all">
-                
-                            <!-- Header -->
-                            <div class="flex justify-between items-center pb-3 border-b">
-                                <div class="text-sm text-gray-700">
-                                    <span class="font-medium">Mã đơn:</span>
-                                    <span class="text-gray-800">@order.Id</span>
+
+                        <div class="border rounded-lg p-3 bg-white shadow-sm hover:shadow-md transition-shadow">
+
+                            <!-- Header: Mã đơn + Status -->
+                            <div class="flex justify-between items-center pb-2 border-b">
+                                <div class="text-xs text-gray-600 space-y-0.5">
+                                    <div>
+                                        <span class="font-medium">Mã đơn:</span>
+                                        <span class="text-gray-700">@order.Id.ToString()</span>
+                                    </div>
+                                    <div class="text-gray-500">
+                                        <span class="font-medium">Ngày đặt:</span>
+                                        <span>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
+                                    </div>
                                 </div>
-                
+
                                 @switch (order.StatusText)
                                 {
                                     case "Pending":
-                                        <span class="px-2.5 py-1 text-xs font-semibold rounded-md text-white" style="background:#EAB308">
+                                        <span class="px-2 py-0.5 text-xs font-semibold rounded text-white" style="background:#EAB308">
                                             Đang xử lý
                                         </span>
                                         break;
-                
+
                                     case "Paid":
-                                        <span class="px-2.5 py-1 text-xs font-semibold rounded-md text-white" style="background:#22C55E">
+                                        <span class="px-2 py-0.5 text-xs font-semibold rounded text-white" style="background:#22C55E">
                                             Đã trả tiền
                                         </span>
                                         break;
-                
+
                                     case "Canceled":
-                                        <span class="px-2.5 py-1 text-xs font-semibold rounded-md text-white" style="background:#EF4444">
+                                        <span class="px-2 py-0.5 text-xs font-semibold rounded text-white" style="background:#EF4444">
                                             Đã hủy
                                         </span>
                                         break;
                                 }
                             </div>
-                
-                            <!-- Products (first item + more count) -->
-                            <div class="flex items-center gap-3 mt-3">
-                
+
+                            <!-- Product Info -->
+                            <div class="flex items-center gap-2.5 py-2">
+
                                 <img src="@(firstItem?.ImageUrl)"
-                                     class="rounded-md object-cover w-[70px] h-[70px]" />
-                
-                                <div class="flex-1">
-                                    <div class="font-medium text-gray-800 leading-tight">
+                                     class="rounded object-cover w-14 h-14" />
+
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-medium text-sm text-gray-800 truncate">
                                         @firstItem?.ProductName
                                     </div>
-                                    <div class="text-gray-500 text-xs mt-1">
+                                    <div class="text-gray-500 text-xs mt-0.5">
                                         x @firstItem?.Quantity
+                                        @if (productCount > 1)
+                                        {
+                                            <span class="text-gray-400">+ @((productCount - 1)) sản phẩm khác</span>
+                                        }
                                     </div>
-                
-                                    @if (productCount > 1)
-                                    {
-                                        <div class="text-gray-400 text-xs mt-1">
-                                            + @((productCount - 1)) sản phẩm khác
-                                        </div>
-                                    }
                                 </div>
-                
-                                <div class="text-right font-semibold text-sm text-gray-700">
+
+                                <div class="text-right text-xs font-semibold text-gray-700">
                                     @FormatCurrency(firstItem?.Price ?? 0) đ
                                 </div>
                             </div>
-                
-                            <!-- Footer -->
-                            <div class="flex justify-between items-center mt-4 pt-3 border-t">
-                                <div></div>
-                
-                                <div class="text-right">
-                                    <div class="flex items-center justify-end gap-2">
-                                        <div class="text-xs text-gray-500">Tổng tiền:</div>
-                                        <div class="text-lg font-bold text-gray-900">
-                                            @FormatCurrency(order.TotalAmount) đ
-                                        </div>
+
+                            <!-- Footer: Price Summary + Button -->
+                            <div class="flex justify-between items-end pt-2 border-t">
+                                
+                                <!-- Price Summary -->
+                                <div class="text-xs space-y-0.5">
+                                    <div class="text-gray-500">
+                                        Tổng: <span class="font-medium text-gray-700">@FormatCurrency(order.TotalPrice) đ</span>
                                     </div>
-                
-                                    <button class="px-4 py-1.5 mt-3 cursor-pointer rounded-md border border-blue-600
-                                                   text-blue-600 hover:bg-blue-600 hover:text-white text-sm transition"
-                                            @onclick="() => OpenDetail(order)">
-                                        Xem chi tiết
-                                    </button>
+                                    
+                                    @if (order.DiscountAmount > 0)
+                                    {
+                                        <div class="text-green-600">
+                                            Giảm: <span class="font-medium">-@FormatCurrency(order.DiscountAmount) đ</span>
+                                        </div>
+                                    }
+
+                                    <div class="text-gray-800 font-semibold text-sm">
+                                        Thành tiền: @FormatCurrency(order.TotalAmount) đ
+                                    </div>
                                 </div>
+
+                                <!-- Action Button -->
+                                <button class="px-3 py-1.5 cursor-pointer rounded border border-blue-600
+                                               text-blue-600 hover:bg-blue-600 hover:text-white text-xs font-medium transition"
+                                        @onclick="() => OpenDetail(order)">
+                                    Xem chi tiết
+                                </button>
                             </div>
-                
+
                         </div>
                     }
                 </div>
@@ -140,7 +156,7 @@
                 <div class="flex justify-center mt-6">
                     <div class="flex items-center gap-2">
 
-                        <button class="px-3 py-1.5 border rounded-md text-sm @(Orders.CurrentPage == 1 ? "text-gray-400 bg-gray-100" : "hover:bg-gray-50")"
+                        <button class="px-3 py-1.5 border rounded-md text-sm @(Orders.CurrentPage == 1 ? "text-gray-400 bg-gray-100 cursor-default" : "hover:bg-gray-50 cursor-pointer")"
                                 disabled="@(Orders.CurrentPage == 1)"
                                 @onclick="() => LoadPage(Orders.CurrentPage - 1)">
                             Trước
@@ -148,16 +164,18 @@
 
                         @for (int i = 1; i <= Orders.TotalPages; i++)
                         {
+                            var pageNumber = i;
                             <button class="px-3 py-1.5 border rounded-md text-sm
-                                           @(i == Orders.CurrentPage 
-                                               ? "bg-[#2563EB] text-white border-[#2563EB]" 
-                                               : "hover:bg-gray-50")"
-                                    @onclick="() => LoadPage(i)">
-                                @i
+                                           @(pageNumber == Orders.CurrentPage 
+                                               ? "bg-[#2563EB] text-white border-[#2563EB] cursor-default" 
+                                               : "hover:bg-gray-50 cursor-pointer")"
+                                    disabled="@(pageNumber == Orders.CurrentPage)"
+                                    @onclick="() => LoadPage(pageNumber)">
+                                @pageNumber
                             </button>
                         }
 
-                        <button class="px-3 py-1.5 border rounded-md text-sm @(Orders.CurrentPage == Orders.TotalPages ? "text-gray-400 bg-gray-100" : "hover:bg-gray-50")"
+                        <button class="px-3 py-1.5 border rounded-md text-sm @(Orders.CurrentPage == Orders.TotalPages ? "text-gray-400 bg-gray-100 cursor-default" : "hover:bg-gray-50 cursor-pointer")"
                                 disabled="@(Orders.CurrentPage == Orders.TotalPages)"
                                 @onclick="() => LoadPage(Orders.CurrentPage + 1)">
                             Sau
@@ -171,80 +189,96 @@
             @if (IsDetailOpen && SelectedOrder != null)
             {
                 <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-
-                    <div class="bg-white w-full max-w-xl rounded-lg shadow-xl p-6 animate-fadeIn">
-
+                    <div class="bg-white w-full max-w-xl rounded-lg shadow-xl p-4 animate-fadeIn">
+            
                         <!-- Header -->
-                        <div class="flex justify-between items-center mb-4">
-                            <h3 class="text-xl font-bold">Chi tiết đơn hàng</h3>
-                            <button class="text-gray-500 cursor-pointer hover:text-gray-700 text-lg"
+                        <div class="flex justify-between items-center pb-3 border-b">
+                            <h3 class="text-lg font-bold">Chi tiết đơn hàng</h3>
+                            <button class="text-gray-400 cursor-pointer hover:text-gray-700 text-xl"
                                     @onclick="CloseDetail">✕</button>
                         </div>
-
+            
                         <!-- Order Info -->
-                        <div class="flex justify-between items-center space-y-2 mb-4">
-                            <div class="text-sm text-gray-600">
+                        <div class="flex justify-between items-center py-3 border-b">
+                            <div class="text-xs text-gray-600">
                                 <span class="font-medium">Mã đơn:</span>
-                                @SelectedOrder.Id
+                                <span class="text-gray-700">@SelectedOrder.Id</span>
                             </div>
-
-                            <div>
-                                @switch (SelectedOrder.StatusText)
-                                {
-                                    case "Pending":
-                                        <span class="px-3 py-1 text-sm text-white rounded-md"
-                                              style="background:#EAB308">Đang xử lý</span>
-                                        break;
-                                    case "Paid":
-                                        <span class="px-3 py-1 text-sm text-white rounded-md"
-                                              style="background:#22C55E">Đã trả tiền</span>
-                                        break;
-                                    case "Canceled":
-                                        <span class="px-3 py-1 text-sm text-white rounded-md"
-                                              style="background:#EF4444">Đã hủy</span>
-                                        break;
-                                }
+                            
+                            <div class="text-xs text-gray-500">
+                                <span class="font-medium">Ngày đặt:</span>
+                                <span>@SelectedOrder.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
                             </div>
+            
+                            @switch (SelectedOrder.StatusText)
+                            {
+                                case "Pending":
+                                    <span class="px-2 py-0.5 text-xs font-semibold rounded text-white" style="background:#EAB308">
+                                        Đang xử lý
+                                    </span>
+                                    break;
+                                case "Paid":
+                                    <span class="px-2 py-0.5 text-xs font-semibold rounded text-white" style="background:#22C55E">
+                                        Đã trả tiền
+                                    </span>
+                                    break;
+                                case "Canceled":
+                                    <span class="px-2 py-0.5 text-xs font-semibold rounded text-white" style="background:#EF4444">
+                                        Đã hủy
+                                    </span>
+                                    break;
+                            }
                         </div>
-
-                        <!-- Products -->
-                        <div class="space-y-3 max-h-64 overflow-y-auto pr-1">
-
+            
+                        <!-- Products List -->
+                        <div class="py-3 max-h-64 overflow-y-auto space-y-2">
                             @foreach (var p in SelectedOrder.Items)
                             {
-                                <div class="flex items-center gap-3 border rounded-md p-2">
-
-                                    <img src="@p.ImageUrl" class="rounded object-cover"
-                                         style="width:70px;height:70px" />
-
-                                    <div class="flex-1">
-                                        <div class="font-semibold">@p.ProductName</div>
-                                        <div class="text-sm text-gray-500">x @p.Quantity</div>
+                                <div class="flex items-center gap-2.5 border rounded p-2">
+            
+                                    <img src="@p.ImageUrl" class="rounded object-cover w-14 h-14" />
+            
+                                    <div class="flex-1 min-w-0">
+                                        <div class="font-medium text-sm text-gray-800 truncate">@p.ProductName</div>
+                                        <div class="text-xs text-gray-500 mt-0.5">x @p.Quantity</div>
                                     </div>
-
-                                    <div class="font-semibold text-right">
+            
+                                    <div class="font-semibold text-xs text-gray-700 text-right">
                                         @FormatCurrency(p.Price) đ
                                     </div>
                                 </div>
                             }
                         </div>
-
-                        <hr class="my-4" />
-
-                        <!-- Total -->
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600 font-medium">Tổng tiền:</span>
-                            <span class="text-lg font-bold">@FormatCurrency(SelectedOrder.TotalAmount) đ</span>
+            
+                        <!-- Price Summary -->
+                        <div class="pt-3 border-t space-y-1.5">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-gray-600">Tổng giá sản phẩm:</span>
+                                <span class="font-medium text-gray-700">@FormatCurrency(SelectedOrder.TotalPrice) đ</span>
+                            </div>
+            
+                            @if (SelectedOrder.DiscountAmount > 0)
+                            {
+                                <div class="flex justify-between items-center text-xs text-green-600">
+                                    <span>Giảm giá:</span>
+                                    <span class="font-medium">-@FormatCurrency(SelectedOrder.DiscountAmount) đ</span>
+                                </div>
+                            }
+            
+                            <div class="flex justify-between items-center pt-2 border-t">
+                                <span class="text-sm text-gray-700 font-semibold">Thành tiền:</span>
+                                <span class="text-lg font-bold text-gray-900">@FormatCurrency(SelectedOrder.TotalAmount) đ</span>
+                            </div>
                         </div>
-
-                        <!-- Button Close -->
+            
+                        <!-- Action Button -->
                         <div class="mt-4 text-right">
-                            <button class="px-4 py-2 cursor-pointer rounded-md bg-gray-200 hover:bg-gray-300"
+                            <button class="px-4 py-2 cursor-pointer rounded-md bg-gray-200 hover:bg-gray-300 text-sm font-medium transition"
                                     @onclick="CloseDetail">
                                 Đóng
                             </button>
                         </div>
-
+            
                     </div>
                 </div>
             }
@@ -261,31 +295,96 @@
     List<string> Tabs = new() { "Tất cả đơn", "Đang xử lý", "Đã trả tiền", "Đã hủy" };
 
     // API Pagination Result
-    PagedResult<OrderCardDto> Orders = new();
+    PagedResult<OrderCardDto> Orders = new() 
+    { 
+        Items = new List<OrderCardDto>() 
+    };
     bool IsLoading = false;
 
     protected override async Task OnInitializedAsync()
     {
         await LoadPage(1);
     }
-
+    
+    OrderCardDto MapToOrderCard(OrderDto dto)
+    {
+        var imageBaseUrl = Config["ImageBaseUrl"];
+        
+        return new OrderCardDto
+        {
+            Id = Guid.TryParse(dto.Id, out var guid) ? guid : Guid.NewGuid(),
+            StatusText = dto.Status ?? "Pending",
+            OrderDate = dto.OrderDate,
+            TotalPrice = dto.TotalPrice,
+            TotalAmount = dto.TotalAmount,
+            DiscountAmount = dto.DiscountAmount,
+            Items = dto.Items?.Select(item => new OrderProductDto
+            {
+                ProductName = item.ProductName ?? "",
+                ImageUrl = !string.IsNullOrEmpty(item.Url) ? $"{imageBaseUrl}{item.Url}" : "",
+                Price = item.Price,
+                Quantity = item.Quantity
+            }).ToList() ?? new List<OrderProductDto>()
+        };
+    }
+    
     async Task LoadPage(int page)
     {
         IsLoading = true;
+        StateHasChanged();
+    
+        try
+        {
+            string status = SelectedTab switch
+            {
+                "Đang xử lý" => "Pending",
+                "Đã trả tiền" => "Paid",
+                "Đã hủy" => "Canceled",
+                _ => ""
+            };
 
-        // GIẢ LẬP GỌI API ======================================
-        await Task.Delay(500); // fake latency
-        
-        Orders = FakeApiGetOrders(page, SelectedTab);
-        // =====================================================
+            var response = await OrderService.GetOrderHistory(page, 5, status);
 
-        IsLoading = false;
+            if (response?.Status == 200 && response.Data != null)
+            {
+                Orders = new PagedResult<OrderCardDto>
+                {
+                    CurrentPage = response.Meta?.Page ?? page,
+                    TotalPages = response.Meta?.TotalPage ?? 1,
+                    Items = response.Data.Select(MapToOrderCard).ToList()
+                };
+            }
+            else
+            {
+                Orders = new PagedResult<OrderCardDto>
+                {
+                    CurrentPage = page,
+                    TotalPages = 0,
+                    Items = new List<OrderCardDto>()
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading orders: {ex.Message}");
+            Orders = new PagedResult<OrderCardDto>
+            {
+                CurrentPage = page,
+                TotalPages = 0,
+                Items = new List<OrderCardDto>()
+            };
+        }
+        finally
+        {
+            IsLoading = false;
+            StateHasChanged();
+        }
     }
 
-    void SelectTab(string tab)
+    async Task SelectTab(string tab)
     {
         SelectedTab = tab;
-        LoadPage(1); // Reset về trang 1 khi đổi tab
+        await LoadPage(1);
     }
 
     string GetTabClass(string tab)
@@ -294,55 +393,6 @@
         : "text-gray-500";
 
     string FormatCurrency(decimal value) => value.ToString("N0");
-
-    // ===================== MOCK API =========================
-
-    PagedResult<OrderCardDto> FakeApiGetOrders(int page, string status)
-    {
-        int pageSize = 5;
-        var rnd = new Random();
-
-        var all = Enumerable.Range(1, 18).Select(i =>
-        {
-            // Random số sản phẩm trong đơn (1 → 3)
-            int productCount = rnd.Next(1, 4);
-
-            var products = Enumerable.Range(1, productCount).Select(p => new OrderProductDto(
-                name: $"Sản phẩm {i}-{p}",
-                img: $"https://picsum.photos/200?random={i * 10 + p}",
-                p: rnd.Next(10000, 50000),  // giá random 10k → 50k
-                q: rnd.Next(1, 4)           // quantity 1 → 3
-            )).ToList();
-
-            decimal total = products.Sum(x => x.Price * x.Quantity);
-
-            return new OrderCardDto
-            {
-                Id = Guid.NewGuid(),
-                StatusText = i % 3 == 0 ? "Paid" :
-                    i % 2 == 0 ? "Pending" :
-                    "Canceled",
-                TotalAmount = total,
-                Items = products
-            };
-        }).ToList();
-
-        // Filter theo tab
-        if (status != "Tất cả đơn")
-            all = all.Where(x => x.StatusText == status).ToList();
-
-        int totalOrders = all.Count;
-        int totalPages = (int)Math.Ceiling(totalOrders / (double)pageSize);
-
-        var items = all.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-        return new PagedResult<OrderCardDto>
-        {
-            CurrentPage = page,
-            TotalPages = totalPages,
-            Items = items
-        };
-    }
 
     // Models ==================================================
     public class PagedResult<T>
@@ -356,7 +406,10 @@
     {
         public Guid Id { get; set; }
         public string StatusText { get; set; }
+        public DateTime OrderDate { get; set; }
+        public decimal TotalPrice { get; set; }
         public decimal TotalAmount { get; set; }
+        public decimal DiscountAmount { get; set; }
         public List<OrderProductDto> Items { get; set; }
     }
 
@@ -368,13 +421,6 @@
         public int Quantity { get; set; }
 
         public OrderProductDto() { }
-        public OrderProductDto(string name, string img, decimal p, int q)
-        {
-            ProductName = name;
-            ImageUrl = img;
-            Price = p;
-            Quantity = q;
-        }
     }
     
     // Dialog
