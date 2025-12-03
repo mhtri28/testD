@@ -66,14 +66,14 @@
                         <Label>Mật khẩu</Label>
                         <div class="password-wrapper relative">
                             <InputText @bind-Value="model.Password"
-                                       type="@(showPassword ? "text" : "password")"
-                                       class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pr-12 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                       placeholder="••••••••" />
+                            type="@(showPassword ? "text" : "password")"
+                            class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pr-12 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="••••••••" />
 
                             <!-- Nút toggle mắt - ĐÃ FIX CHẮC CHẮN Ở BÊN PHẢI -->
                             <button type="button"
-                                    class="password-toggle"
-                                    @onclick="TogglePassword">
+                            class="password-toggle"
+                            @onclick="TogglePassword">
                                 @if (showPassword)
                                 {
                                     <!-- Eye Off -->
@@ -95,12 +95,12 @@
                             </button>
                         </div>
                         <ValidationMessage For="@(() => model.Password)" class="mt-2 text-sm text-destructive font-semibold" />
-                    </div>
+                    </div>1
 
                     <!-- Button đăng ký -->
                     <Button Type="submit"
-                            Class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-indigo-600 hover:to-purple-600"
-                            IsLoading="isLoading">
+                    Class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-indigo-600 hover:to-purple-600"
+                    IsLoading="isLoading">
                         @if (isLoading)
                         {
                             <span>Đang đăng ký...</span>
@@ -134,6 +134,7 @@
         isLoading = true;
         try
         {
+            model.FullName = model.Name;
             await AuthService.RegisterCustomerAsync(model);
             ToastService.ShowSuccess("Đăng ký thành công! Vui lòng đăng nhập.");
             Navigation.NavigateTo("/");
