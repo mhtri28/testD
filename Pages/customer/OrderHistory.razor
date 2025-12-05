@@ -45,14 +45,14 @@
             {
                 <div class="text-gray-500 text-center py-10">Đang tải dữ liệu...</div>
             }
-            else if (Orders.Items == null || Orders.Items.Count == 0)
+            else if (Orders == null || Orders.Count == 0)
             {
                 <div class="text-gray-500">Không có đơn hàng.</div>
             }
             else
             {
                 <div class="space-y-3">
-                    @foreach (var order in Orders.Items)
+                    @foreach (var order in Orders)
                     {
                         var firstItem = order.Items?.FirstOrDefault();
                         var productCount = order.Items?.Count ?? 1;
@@ -153,33 +153,33 @@
             }
 
             <!-- PAGINATION -->
-            @if (Orders.TotalPages > 1)
+            @if (PageInfo != null && PageInfo.TotalPage > 1)
             {
                 <div class="flex justify-center mt-6">
                     <div class="flex items-center gap-2">
 
-                        <button class="px-3 py-1.5 border rounded-md text-sm @(Orders.CurrentPage == 1 ? "text-gray-400 bg-gray-100 cursor-default" : "hover:bg-gray-50 cursor-pointer")"
-                                disabled="@(Orders.CurrentPage == 1)"
-                                @onclick="() => LoadPage(Orders.CurrentPage - 1)">
+                        <button class="px-3 py-1.5 border rounded-md text-sm @(PageInfo.Page == 1 ? "text-gray-400 bg-gray-100 cursor-default" : "hover:bg-gray-50 cursor-pointer")"
+                                disabled="@(PageInfo.Page == 1)"
+                                @onclick="() => LoadPage(PageInfo.Page - 1)">
                             Trước
                         </button>
 
-                        @for (int i = 1; i <= Orders.TotalPages; i++)
+                        @for (int i = 1; i <= PageInfo.TotalPage; i++)
                         {
                             var pageNumber = i;
                             <button class="px-3 py-1.5 border rounded-md text-sm
-                                           @(pageNumber == Orders.CurrentPage 
-                                               ? "bg-[#2563EB] text-white border-[#2563EB] cursor-default" 
-                                               : "hover:bg-gray-50 cursor-pointer")"
-                                    disabled="@(pageNumber == Orders.CurrentPage)"
+                               @(pageNumber == PageInfo.Page 
+                                   ? "bg-[#2563EB] text-white border-[#2563EB] cursor-default" 
+                                   : "hover:bg-gray-50 cursor-pointer")"
+                                    disabled="@(pageNumber == PageInfo.Page)"
                                     @onclick="() => LoadPage(pageNumber)">
                                 @pageNumber
                             </button>
                         }
 
-                        <button class="px-3 py-1.5 border rounded-md text-sm @(Orders.CurrentPage == Orders.TotalPages ? "text-gray-400 bg-gray-100 cursor-default" : "hover:bg-gray-50 cursor-pointer")"
-                                disabled="@(Orders.CurrentPage == Orders.TotalPages)"
-                                @onclick="() => LoadPage(Orders.CurrentPage + 1)">
+                        <button class="px-3 py-1.5 border rounded-md text-sm @(PageInfo.Page == PageInfo.TotalPage ? "text-gray-400 bg-gray-100 cursor-default" : "hover:bg-gray-50 cursor-pointer")"
+                                disabled="@(PageInfo.Page == PageInfo.TotalPage)"
+                                @onclick="() => LoadPage(PageInfo.Page + 1)">
                             Sau
                         </button>
 
@@ -291,23 +291,67 @@
 
 
 @code {
-
-    // Tabs
+    // ============ STATE ============
     string SelectedTab = "Tất cả đơn";
     List<string> Tabs = new() { "Tất cả đơn", "Đang xử lý", "Đã trả tiền", "Đã hủy" };
-
-    // API Pagination Result
-    PagedResult<OrderCardDto> Orders = new() 
-    { 
-        Items = new List<OrderCardDto>() 
-    };
+    
+    List<OrderCardDto> Orders = new();
+    MetaData? PageInfo = null;
     bool IsLoading = false;
+    
+    // Dialog state
+    bool IsDetailOpen = false;
+    OrderCardDto? SelectedOrder = null;
 
+    // ============ LIFECYCLE ============
     protected override async Task OnInitializedAsync()
     {
         await LoadPage(1);
     }
-    
+
+    // ============ DATA LOADING ============
+    async Task LoadPage(int page)
+    {
+        IsLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            string status = SelectedTab switch
+            {
+                "Đang xử lý" => "Pending",
+                "Đã trả tiền" => "Paid",
+                "Đã hủy" => "Canceled",
+                _ => ""
+            };
+
+            var response = await OrderService.GetOrderHistory(page, 5, status);
+
+            if (response?.Status == 200 && response.Data != null)
+            {
+                Orders = response.Data.Select(MapToOrderCard).ToList();
+                PageInfo = response.Meta;
+            }
+            else
+            {
+                Orders = new List<OrderCardDto>();
+                PageInfo = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading orders: {ex.Message}");
+            Orders = new List<OrderCardDto>();
+            PageInfo = null;
+        }
+        finally
+        {
+            IsLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    // ============ MAPPING ============
     OrderCardDto MapToOrderCard(OrderDto dto)
     {
         var imageBaseUrl = Config["ImageBaseUrl"];
@@ -329,105 +373,13 @@
             }).ToList() ?? new List<OrderProductDto>()
         };
     }
-    
-    async Task LoadPage(int page)
-    {
-        IsLoading = true;
-        StateHasChanged();
-    
-        try
-        {
-            string status = SelectedTab switch
-            {
-                "Đang xử lý" => "Pending",
-                "Đã trả tiền" => "Paid",
-                "Đã hủy" => "Canceled",
-                _ => ""
-            };
 
-            var response = await OrderService.GetOrderHistory(page, 5, status);
-
-            if (response?.Status == 200 && response.Data != null)
-            {
-                Orders = new PagedResult<OrderCardDto>
-                {
-                    CurrentPage = response.Meta?.Page ?? page,
-                    TotalPages = response.Meta?.TotalPage ?? 1,
-                    Items = response.Data.Select(MapToOrderCard).ToList()
-                };
-            }
-            else
-            {
-                Orders = new PagedResult<OrderCardDto>
-                {
-                    CurrentPage = page,
-                    TotalPages = 0,
-                    Items = new List<OrderCardDto>()
-                };
-            }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error loading orders: {ex.Message}");
-            Orders = new PagedResult<OrderCardDto>
-            {
-                CurrentPage = page,
-                TotalPages = 0,
-                Items = new List<OrderCardDto>()
-            };
-        }
-        finally
-        {
-            IsLoading = false;
-            StateHasChanged();
-        }
-    }
-
+    // ============ UI ACTIONS ============
     async Task SelectTab(string tab)
     {
         SelectedTab = tab;
         await LoadPage(1);
     }
-
-    string GetTabClass(string tab)
-        => SelectedTab == tab
-        ? "border-b-2 border-blue-600 text-blue-600 font-medium"
-        : "text-gray-500";
-
-    string FormatCurrency(decimal value) => value.ToString("N0");
-
-    // Models ==================================================
-    public class PagedResult<T>
-    {
-        public int CurrentPage { get; set; }
-        public int TotalPages { get; set; }
-        public List<T> Items { get; set; }
-    }
-
-    public class OrderCardDto
-    {
-        public Guid Id { get; set; }
-        public string StatusText { get; set; }
-        public DateTime OrderDate { get; set; }
-        public decimal TotalPrice { get; set; }
-        public decimal TotalAmount { get; set; }
-        public decimal DiscountAmount { get; set; }
-        public List<OrderProductDto> Items { get; set; }
-    }
-
-    public class OrderProductDto
-    {
-        public string ProductName { get; set; }
-        public string ImageUrl { get; set; }
-        public decimal Price { get; set; }
-        public int Quantity { get; set; }
-
-        public OrderProductDto() { }
-    }
-    
-    // Dialog
-    bool IsDetailOpen = false;
-    OrderCardDto? SelectedOrder = null;
 
     void OpenDetail(OrderCardDto order)
     {
@@ -441,4 +393,12 @@
         IsDetailOpen = false;
     }
 
+    // ============ HELPERS ============
+    string GetTabClass(string tab)
+        => SelectedTab == tab
+            ? "border-b-2 border-blue-600 text-blue-600 font-medium"
+            : "text-gray-500";
+
+    string FormatCurrency(decimal value) => value.ToString("N0");
 }
+
