@@ -78,7 +78,7 @@
             <div class="border-t pt-4 space-y-2">
                 <div class="flex justify-between text-sm">
                     <span class="text-muted-foreground">Tổng tiền hàng:</span>
-                    <span class="font-medium">@Order.TotalAmount.ToString("N0") đ</span>
+                    <span class="font-medium">@Order.TotalPrice.ToString("N0") đ</span>
                 </div>
                 @if (Order.DiscountAmount > 0) {
                     <div class="flex justify-between text-sm text-green-600">
@@ -88,7 +88,7 @@
                 }
                 <div class="flex justify-between text-lg font-bold pt-2 border-t">
                     <span>Tổng thanh toán:</span>
-                    <span class="text-primary">@Order.TotalPrice.ToString("N0") đ</span>
+                    <span class="text-primary">@Order.TotalAmount.ToString("N0") đ</span>
                 </div>
             </div>
         </div>
