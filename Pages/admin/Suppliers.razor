@@ -1,17 +1,33 @@
-@page "/customers"
+@page "/admin/suppliers"
 @using Dotnet20Blazor.Models
 @using Dotnet20Blazor.Services
-@attribute [Authorize]
-@inject ICustomerService CustomerService
+@attribute [Authorize(Roles = "Admin,Staff")]
+@inject ISupplierService SupplierService
 @inject IToastService ToastService
 
 <div class="p-6 space-y-6">
-    @* --- Header --- *@
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h1 class="text-2xl font-bold tracking-tight">Quản lý khách hàng</h1>
+        <h1 class="text-2xl font-bold tracking-tight">Nhà cung cấp</h1>
+        <Button OnClick="OpenAddDialog">
+            <Icon Size="16" Class="mr-2">
+                <path d="M5 12h14"/>
+                <path d="M12 5v14"/>
+            </Icon>
+            Thêm mới
+        </Button>
+    </div>
+
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div class="flex gap-2 w-full sm:w-auto">
             <Input @bind-Value="searchTerm" @bind-Value:after="HandleSearch" Class="max-w-xs"
                    placeholder="Tìm kiếm..."/>
+            
+            <Input @bind-Value="phoneNumberFilter" @bind-Value:after="HandleSearch" Class="max-w-xs"
+                   placeholder="Số điện thoại..."/>
+            
+            <Input @bind-Value="emailFilter" @bind-Value:after="HandleSearch" Class="max-w-xs"
+                   placeholder="Email..."/>
+
             <Button Variant="outline" OnClick="HandleRefresh">
                 <Icon Size="16" Class="mr-2">
                     <path d="M21 2v6h-6"/>
@@ -21,53 +37,45 @@
                 </Icon>
                 Làm mới
             </Button>
-            <Button OnClick="OpenAddDialog">
-                <Icon Size="16" Class="mr-2">
-                    <path d="M5 12h14"/>
-                    <path d="M12 5v14"/>
-                </Icon>
-                Thêm mới
-            </Button>
         </div>
     </div>
 
-    @* --- Table --- *@
     <div class="rounded-md border bg-card text-card-foreground shadow-sm overflow-hidden">
         <div class="relative w-full overflow-auto">
             <table class="w-full caption-bottom text-sm">
                 <thead class="[&_tr]:border-b">
-                <tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
-                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Tên khách hàng</th>
+                <tr class="border-b transition-colors hover:bg-muted/50">
+                    <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Tên NCC</th>
                     <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Email</th>
                     <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">SĐT</th>
                     <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Địa chỉ</th>
                     <th class="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Hành động</th>
                 </tr>
                 </thead>
-                <tbody class="[&_tr:last-child]:border-0">
+                <tbody>
                 @if (isLoading) {
                     <tr>
-                        <td colspan="5" class="p-4 text-center">Đang tải dữ liệu...</td>
+                        <td colspan="5" class="p-4 text-center">Đang tải...</td>
                     </tr>
-                } else if (customers == null || customers.Count == 0) {
+                } else if (!suppliers.Any()) {
                     <tr>
                         <td colspan="5" class="p-4 text-center text-muted-foreground">Không có dữ liệu.</td>
                     </tr>
                 } else {
-                    @foreach (var item in customers) {
+                    @foreach (var item in suppliers) {
                         <tr class="border-b transition-colors hover:bg-muted/50">
-                            <td class="p-4 align-middle font-medium">@item.Name</td>
-                            <td class="p-4 align-middle">@item.Email</td>
-                            <td class="p-4 align-middle">@item.Phone</td>
-                            <td class="p-4 align-middle">@item.Address</td>
-                            <td class="p-4 align-middle text-right">
+                            <td class="p-4 font-medium">@item.Name</td>
+                            <td class="p-4">@item.Email</td>
+                            <td class="p-4">@item.Phone</td>
+                            <td class="p-4">@item.Address</td>
+                            <td class="p-4 text-right">
                                 <Button Variant="ghost" Size="icon" OnClick="() => OpenEditDialog(item)">
                                     <Icon Size="16">
                                         <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
                                     </Icon>
                                 </Button>
                                 <Button Variant="ghost" Size="icon" Class="text-destructive hover:text-destructive"
-                                        OnClick="() => DeleteCustomer(item)">
+                                        OnClick="() => DeleteSupplier(item)">
                                     <Icon Size="16">
                                         <path d="M3 6h18"/>
                                         <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
@@ -83,48 +91,43 @@
         </div>
     </div>
 
-    @* --- Pagination --- *@
     <div class="flex items-center justify-end">
         <Pagination CurrentPage="page" TotalPages="totalPage" OnPageChanged="HandlePageChange"/>
     </div>
 
-    @* --- Add/Edit Dialog --- *@
-    <Dialog @bind-IsOpen="isDialogOpen" Title="@(isEditMode ? "Chỉnh sửa khách hàng" : "Thêm khách hàng mới")">
-        <EditForm Model="editingCustomer" OnValidSubmit="HandleSubmit">
+    <Dialog @bind-IsOpen="isDialogOpen" Title="@(isEditMode ? "Sửa nhà cung cấp" : "Thêm nhà cung cấp")">
+        <EditForm Model="editingSupplier" OnValidSubmit="HandleSubmit">
             <DataAnnotationsValidator/>
-
             <div class="grid gap-4 py-4">
                 <div class="space-y-2">
-                    <Label>Tên khách hàng</Label>
-                    <Input @bind-Value="editingCustomer.Name"/>
-                    <ValidationMessage For="() => editingCustomer.Name" class="text-xs text-destructive"/>
+                    <Label>Tên nhà cung cấp</Label>
+                    <Input @bind-Value="editingSupplier.Name"/>
+                    <ValidationMessage For="() => editingSupplier.Name" class="text-xs text-destructive"/>
                 </div>
                 <div class="space-y-2">
                     <Label>Email</Label>
-                    <Input @bind-Value="editingCustomer.Email"/>
-                    <ValidationMessage For="() => editingCustomer.Email" class="text-xs text-destructive"/>
+                    <Input @bind-Value="editingSupplier.Email"/>
+                    <ValidationMessage For="() => editingSupplier.Email" class="text-xs text-destructive"/>
                 </div>
                 <div class="space-y-2">
                     <Label>Số điện thoại</Label>
-                    <Input @bind-Value="editingCustomer.Phone"/>
-                    <ValidationMessage For="() => editingCustomer.Phone" class="text-xs text-destructive"/>
+                    <Input @bind-Value="editingSupplier.Phone"/>
                 </div>
                 <div class="space-y-2">
                     <Label>Địa chỉ</Label>
-                    <Input @bind-Value="editingCustomer.Address"/>
+                    <Input @bind-Value="editingSupplier.Address"/>
                 </div>
             </div>
-
             <div class="flex justify-end gap-2">
                 <Button Type="button" Variant="outline" OnClick="() => isDialogOpen = false">Hủy</Button>
-                <Button Type="submit" IsLoading="isSubmitting">@(isEditMode ? "Lưu thay đổi" : "Thêm mới")</Button>
+                <Button Type="submit" IsLoading="isSubmitting">Lưu</Button>
             </div>
         </EditForm>
     </Dialog>
 
     <ConfirmDialog @bind-IsOpen="isConfirmDeleteOpen"
-                   Title="Xóa khách hàng"
-                   Message="@($"Bạn có chắc chắn muốn xóa khách hàng {deletingCustomer?.Name}?")"
+                   Title="Xóa nhà cung cấp"
+                   Message="@($"Bạn có chắc chắn muốn xóa {deletingSupplier?.Name}?")"
                    ConfirmText="Xóa"
                    CancelText="Hủy"
                    OnConfirm="ConfirmDelete"
@@ -132,22 +135,17 @@
 </div>
 
 @code {
-
-
-    private List<CustomerDto> customers = new();
+    private List<SupplierDto> suppliers = new();
     private int page = 1;
     private readonly int pageSize = 10;
     private int totalPage = 1;
     private string searchTerm = "";
-    private bool isLoading;
-
-
-    private bool isDialogOpen;
-    private bool isEditMode;
-    private bool isSubmitting;
-    private CustomerDto editingCustomer = new();
+    private string phoneNumberFilter = "";
+    private string emailFilter = "";
+    private bool isLoading, isDialogOpen, isEditMode, isSubmitting;
+    private SupplierDto editingSupplier = new();
     private bool isConfirmDeleteOpen;
-    private CustomerDto? deletingCustomer;
+    private SupplierDto? deletingSupplier;
     private bool isDeleting;
 
     protected override async Task OnInitializedAsync() {
@@ -156,15 +154,10 @@
 
     private async Task LoadData() {
         isLoading = true;
-        try {
-            var result = await CustomerService.GetAllCustomers(page, pageSize, searchTerm);
-            customers = result.Data ?? new List<CustomerDto>();
-            if (result.Meta != null) {
-                totalPage = result.Meta.TotalPage;
-            }
-        } finally {
-            isLoading = false;
-        }
+        var result = await SupplierService.GetAllSuppliers(page, pageSize, searchTerm, phoneNumberFilter, emailFilter);
+        suppliers = result.Data ?? new List<SupplierDto>();
+        if (result.Meta != null) totalPage = result.Meta.TotalPage;
+        isLoading = false;
     }
 
     private async Task HandleSearch() {
@@ -172,32 +165,19 @@
         await LoadData();
     }
 
-    private async Task HandlePageChange(int newPage) {
-        page = newPage;
+    private async Task HandlePageChange(int p) {
+        page = p;
         await LoadData();
     }
-
-    private async Task HandleRefresh() {
-        searchTerm = "";
-        page = 1;
-        await LoadData();
-    }
-
 
     private void OpenAddDialog() {
-        editingCustomer = new CustomerDto();
+        editingSupplier = new SupplierDto();
         isEditMode = false;
         isDialogOpen = true;
     }
 
-    private void OpenEditDialog(CustomerDto customer) {
-        editingCustomer = new CustomerDto {
-            Id = customer.Id,
-            Name = customer.Name,
-            Email = customer.Email,
-            Phone = customer.Phone,
-            Address = customer.Address
-        };
+    private void OpenEditDialog(SupplierDto s) {
+        editingSupplier = new SupplierDto { Id = s.Id, Name = s.Name, Email = s.Email, Phone = s.Phone, Address = s.Address };
         isEditMode = true;
         isDialogOpen = true;
     }
@@ -206,13 +186,13 @@
         isSubmitting = true;
         try {
             if (isEditMode) {
-                await CustomerService.UpdateCustomer(editingCustomer);
-                ToastService.ShowSuccess("Cập nhật khách hàng thành công");
-            } else {
-                await CustomerService.CreateCustomer(editingCustomer);
-                ToastService.ShowSuccess("Thêm khách hàng thành công");
+                await SupplierService.UpdateSupplier(editingSupplier);
+                ToastService.ShowSuccess("Cập nhật nhà cung cấp thành công");
             }
-
+            else {
+                await SupplierService.CreateSupplier(editingSupplier);
+                ToastService.ShowSuccess("Thêm nhà cung cấp thành công");
+            }
             isDialogOpen = false;
             await LoadData();
         }
@@ -224,18 +204,18 @@
         }
     }
 
-    private void DeleteCustomer(CustomerDto customer) {
-        deletingCustomer = customer;
+    private void DeleteSupplier(SupplierDto s) {
+        deletingSupplier = s;
         isConfirmDeleteOpen = true;
     }
 
     private async Task ConfirmDelete() {
-        if (deletingCustomer == null) return;
+        if (deletingSupplier == null) return;
         
         isDeleting = true;
         try {
-            await CustomerService.DeleteCustomer(deletingCustomer.Id);
-            ToastService.ShowSuccess($"Xóa khách hàng {deletingCustomer.Name} thành công");
+            await SupplierService.DeleteSupplier(deletingSupplier.Id);
+            ToastService.ShowSuccess($"Xóa nhà cung cấp {deletingSupplier.Name} thành công");
             isConfirmDeleteOpen = false;
             await LoadData();
         }
@@ -244,8 +224,15 @@
         }
         finally {
             isDeleting = false;
-            deletingCustomer = null;
+            deletingSupplier = null;
         }
     }
 
+    private async Task HandleRefresh() {
+        searchTerm = "";
+        phoneNumberFilter = "";
+        emailFilter = "";
+        page = 1;
+        await LoadData();
+    }
 }

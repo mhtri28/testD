@@ -1,8 +1,10 @@
-﻿@page "/history-orders"
-@inject NavigationManager Nav
-@inject IOrderService OrderService
+﻿@page "/customer/history-orders"
 @using Dotnet20Blazor.Services
 @using Dotnet20Blazor.Models
+@attribute [Authorize(Roles = "Customer")]
+@layout EmptyLayout
+@inject NavigationManager Nav
+@inject IOrderService OrderService
 @inject IConfiguration Config
 
 <div class="max-w-6xl mx-auto px-4 py-5">
