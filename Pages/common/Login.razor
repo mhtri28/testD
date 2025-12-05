@@ -6,12 +6,12 @@
 @inject NavigationManager Navigation
 @inject IToastService ToastService
 
-<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:to-gray-950 p-4">
+<div class="min-h-screen flex items-center justify-center p-4 bg-cover bg-center" style="background-image: url('login-background.png');">
     <Card Class="w-full max-w-md rounded-2xl shadow-lg">
         <CardHeader Class="text-center">
-            <h1 class="text-4xl font-extrabold tracking-tight text-primary mb-2">
-                Tiệm tạp hóa bà 7
-            </h1>
+            <div class="logo flex justify-center mb-2">
+                <img src="logo-horizontal.png" alt="Tạp hóa bà 7" class="h-18 w-auto" />
+            </div>
             <CardTitle Class="text-3xl font-bold">
                 Chào mừng bạn
             </CardTitle>
@@ -44,7 +44,7 @@
                     </div>
                 </div>
 
-                <Button Class="w-full bg-gradient-to-r from-primary to-blue-600 hover:from-blue-600 hover:to-primary"
+                <Button Class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-md"
                         OnClick="HandleLogin" IsLoading="isLoading">
                     @if (isLoading)
                     {
@@ -57,10 +57,14 @@
                 </Button>
 
                 <!-- REGISTER LINK -->
-                <Button Class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-indigo-600 hover:to-purple-500"
-                        OnClick="@(() => Navigation.NavigateTo("/register"))">
-                    Đăng ký
-                </Button>
+                @* <Button Class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 shadow-md" *@
+                @*         OnClick="@(() => Navigation.NavigateTo("/register"))"> *@
+                @*     Đăng ký *@
+                @* </Button> *@
+                <div class="text-center text-sm mt-2">
+                    Chưa có tài khoản?
+                    <a class="text-blue-600 hover:underline" href="/register">Đăng ký</a>
+                </div>
             </div>
         </CardContent>
     </Card>

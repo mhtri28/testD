@@ -1,10 +1,10 @@
 @page "/customer/order"
+@layout ClientLayout
 @using Dotnet20Blazor.Components.Features.CustomerOrder
 @using Dotnet20Blazor.Models
 @using Dotnet20Blazor.Services
 @using Dotnet20Blazor.State
 @attribute [Authorize(Roles = "Customer")]
-@layout EmptyLayout
 
 @inject CustomerOrderState OrderState
 @inject IOrderService OrderService
@@ -12,26 +12,26 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-<PageTitle>Đặt hàng - Cửa hàng</PageTitle>
+<PageTitle>Đặt hàng</PageTitle>
 
 <CascadingValue Value="OrderState">
-    <div class="flex h-screen w-full overflow-hidden bg-gray-100 dark:bg-background text-foreground">
+    <div class="flex h-[calc(100vh-(64px+1px))]  w-full overflow-hidden bg-gray-100 dark:bg-background text-foreground">
 
         <div class="flex-1 flex flex-col h-full min-w-0">
 
-            <div class="h-16 border-b flex items-center px-4 justify-between bg-white dark:bg-card shadow-sm z-10">
-                <a href="/customer/customer-order"
-                   class="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
-                    <Icon Size="18">
-                        <path d="m12 19-7-7 7-7"/>
-                        <path d="M19 12H5"/>
-                    </Icon>
-                    <span>Về Dashboard</span>
-                </a>
-                <div class="font-bold text-xl tracking-tight">Đặt hàng</div>
-                <div class="w-24 flex justify-end">
-                </div>
-            </div>
+            @* <div class="h-16 border-b flex items-center px-4 justify-between bg-white dark:bg-card shadow-sm z-10"> *@
+                @* <a href="/customer/customer-order" *@
+                @*    class="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"> *@
+                @*     <Icon Size="18"> *@
+                @*         <path d="m12 19-7-7 7-7"/> *@
+                @*         <path d="M19 12H5"/> *@
+                @*     </Icon> *@
+                @*     <span>Về Dashboard</span> *@
+                @* </a> *@
+                @* <div class="font-bold text-xl tracking-tight">Đặt hàng</div> *@
+                @* <div class="w-24 flex justify-end"> *@
+                @* </div> *@
+            @* </div> *@
 
 
             <div class="flex-1 overflow-hidden relative">
