@@ -1,33 +1,35 @@
 ﻿@page "/customer/history-orders"
+@layout ClientLayout
 @using Dotnet20Blazor.Services
 @using Dotnet20Blazor.Models
 @attribute [Authorize(Roles = "Customer")]
-@layout EmptyLayout
 @inject NavigationManager Nav
 @inject IOrderService OrderService
 @inject IConfiguration Config
+
+<PageTitle>Lịch sử đơn hàng</PageTitle>
 
 <div class="max-w-6xl mx-auto px-4 py-5">
 
     <div class="flex gap-8">
 
         <!-- SIDEBAR -->
-        <div class="w-48 flex flex-col">
-            <button type="button"
-                    class="inline-flex cursor-pointer items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-blue-600 bg-white hover:bg-blue-500 hover:text-white transition shadow-sm hover:shadow-md"
-                    @onclick='() => Nav.NavigateTo("/")'>
-                <Icon Size="14">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                          d="M15 19l-7-7 7-7" />
-                </Icon>
-                <span>Đặt món</span>
-            </button>
-        </div>
+        @* <div class="w-48 flex flex-col"> *@
+        @*     <button type="button" *@
+        @*             class="inline-flex cursor-pointer items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-blue-600 bg-white hover:bg-blue-500 hover:text-white transition shadow-sm hover:shadow-md" *@
+        @*             @onclick='() => Nav.NavigateTo("/")'> *@
+        @*         <Icon Size="14"> *@
+        @*             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" *@
+        @*                   d="M15 19l-7-7 7-7" /> *@
+        @*         </Icon> *@
+        @*         <span>Đặt món</span> *@
+        @*     </button> *@
+        @* </div> *@
 
         <!-- CONTENT -->
         <div class="flex-1 space-y-4">
 
-            <h2 class="text-2xl font-bold">Đơn hàng của tôi</h2>
+            @* <h2 class="text-2xl font-bold">Đơn hàng của tôi</h2> *@
 
             <!-- Tabs -->
             <div class="flex w-full border-b text-gray-600 text-sm font-medium">
