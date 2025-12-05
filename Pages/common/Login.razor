@@ -77,7 +77,14 @@
 
         if (user.Identity is not null && user.Identity.IsAuthenticated)
         {
-            Navigation.NavigateTo("/dashboard", forceLoad: true);
+            if (user.IsInRole("Customer"))
+            {
+                Navigation.NavigateTo("/customer/order", forceLoad: true);
+            }
+            else if (user.IsInRole("Admin") || user.IsInRole("Staff"))
+            {
+                Navigation.NavigateTo("/admin/dashboard", forceLoad: true);
+            }
         }
     }
 
@@ -89,7 +96,23 @@
         {
             await AuthService.Login(loginModel);
             ToastService.ShowSuccess("Đăng nhập thành công");
-            Navigation.NavigateTo("/dashboard");
+            
+            // Lấy role từ AuthStateProvider sau khi login
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            
+            if (user.IsInRole("Customer"))
+            {
+                Navigation.NavigateTo("/customer/order");
+            }
+            else if (user.IsInRole("Admin") || user.IsInRole("Staff"))
+            {
+                Navigation.NavigateTo("/admin/dashboard");
+            }
+            else
+            {
+                Navigation.NavigateTo("/");
+            }
         }
         catch (Exception ex)
         {

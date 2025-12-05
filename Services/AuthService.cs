@@ -38,9 +38,9 @@ public class AuthService(
         {
             await localStorage.SetItemAsync("access_token", result.Data.AccessToken.Token);
             await localStorage.SetItemAsync("refresh_token", result.Data.RefreshToken.Token);
+            await localStorage.SetItemAsync("role", result.Data.Role ?? "");
 
-
-            ((CustomAuthStateProvider)authStateProvider).NotifyUserAuthentication(result.Data.AccessToken.Token);
+            ((CustomAuthStateProvider)authStateProvider).NotifyUserAuthentication(result.Data.AccessToken.Token, result.Data.Role);
 
             return "Success";
         }
