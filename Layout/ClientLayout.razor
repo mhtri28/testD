@@ -251,7 +251,7 @@
         await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "access_token");
         await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "refresh_token");
         await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "role");
-        Navigation.NavigateTo("/");
+        Navigation.NavigateTo("/", forceLoad: true);
     }
 
     private void SaveChanges()
