@@ -9,6 +9,7 @@
 @inject CustomerOrderState OrderState
 @inject IOrderService OrderService
 @inject ICustomerService CustomerService
+@inject IAuthService AuthService
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
@@ -50,6 +51,7 @@
 <CustomerCheckoutDialog 
     @bind-IsOpen="isCheckoutOpen"
     GrandTotal="OrderState.Totals.GrandTotal"
+    CustomerInfo="currentCustomer"
     OnConfirm="HandleCheckoutConfirm"/>
 
 <!-- Processing Dialog -->
@@ -62,7 +64,6 @@
     OrderId="@lastOrderId"
     PaymentMethod="@lastPaymentMethod"
     OnNewOrder="ResetOrder"/>
-
 @code {
     private bool isCheckoutOpen;
     private bool isProcessing;
@@ -70,9 +71,18 @@
 
     private string lastOrderId = "";
     private string lastPaymentMethod = "";
+    private CustomerDto? currentCustomer;
 
-    protected override void OnInitialized() {
+    protected override async Task OnInitializedAsync() {
         OrderState.OnChange += StateHasChanged;
+        
+        // Lấy thông tin khách hàng đã đăng nhập
+        try {
+            var response = await CustomerService.GetCustomerProfile();
+            currentCustomer = response.Data;
+        } catch {
+            // Bỏ qua lỗi nếu không lấy được profile
+        }
     }
 
     public void Dispose() {
