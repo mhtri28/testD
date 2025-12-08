@@ -87,7 +87,7 @@ public class AuthService(
     {
         var response = await http.PostAsJsonAsync("auth/register-customer", request);
 
-        // Nếu backend trả lỗi (400, 409, v.v.)
+        
         if (!response.IsSuccessStatusCode)
         {
             var errorContent = await response.Content.ReadAsStringAsync();

@@ -200,7 +200,12 @@
                     </div>
                     <div class="space-y-2">
                         <Label>Đơn vị</Label>
-                        <Input @bind-Value="editingProduct.Unit" placeholder="Cái, Hộp..."/>
+                        <NativeSelect @bind-Value="editingProduct.Unit">
+                            <option value="">-- Chọn đơn vị --</option>
+                            @foreach (var unit in availableUnits) {
+                                <option value="@unit">@unit</option>
+                            }
+                        </NativeSelect>
                         <ValidationMessage For="() => editingProduct.Unit" class="text-xs text-destructive"/>
                     </div>
                     <div class="space-y-2">

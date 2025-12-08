@@ -96,7 +96,7 @@
     [Parameter] public bool IsOpen { get; set; }
     [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
     [Parameter] public decimal GrandTotal { get; set; }
-    [Parameter] public CustomerDto? CustomerInfo { get; set; }
+    [Parameter] public UserDto? UserInfo { get; set; }
     [Parameter] public EventCallback<CustomerCheckoutInfo> OnConfirm { get; set; }
 
     private string customerName = "";
@@ -107,12 +107,12 @@
     private string errorMessage = "";
 
     protected override void OnParametersSet() {
-        // Tự động điền thông tin khi mở dialog
-        if (IsOpen && CustomerInfo != null) {
-            customerName = CustomerInfo.Name ?? "";
-            customerPhone = CustomerInfo.Phone ?? "";
-            customerEmail = CustomerInfo.Email ?? "";
-            customerAddress = CustomerInfo.Address ?? "";
+        // Auto-fill thông tin từ UserInfo khi mở dialog
+        if (IsOpen && UserInfo != null) {
+            customerName = UserInfo.FullName ?? "";
+            customerPhone = UserInfo.Phone ?? "";
+            customerEmail = UserInfo.Email ?? "";
+            customerAddress = UserInfo.Address ?? "";
         }
     }
 

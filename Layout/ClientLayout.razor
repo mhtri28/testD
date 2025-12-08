@@ -7,6 +7,7 @@
 
 @inject IAuthService authService
 @inject ICustomerService customerService
+@inject IToastService ToastService
 
 
 <div class="min-h-screen flex flex-col bg-gray-50" @onclick="CloseDropdownOnOutsideClick">
@@ -220,6 +221,24 @@
     private string confirmPassword = "";
     private string passwordError = "";
 
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var user = await authService.GetProfile();
+            if (user != null)
+            {
+                userName = user.FullName ?? "";
+                userEmail = user.Email ?? "";
+                userPhone = user.Phone ?? "";
+                userAddress = user.Address ?? "";
+            }
+        }
+        catch
+        {
+        }
+    }
+
     private string GetNavClass(string route)
     {
         return Navigation.Uri.Contains(route)
@@ -277,13 +296,13 @@
 
         try
         {
-            var result = await customerService.UpdateProfile(req);
-            await JSRuntime.InvokeVoidAsync("alert", "Cập nhật thông tin thành công!");
+            var message = await customerService.UpdateProfile(req);
+            ToastService.ShowSuccess(message);
             CloseModal();
         }
         catch (Exception ex)
         {
-            await JSRuntime.InvokeVoidAsync("alert", $"Lỗi cập nhật: {ex.Message}");
+            ToastService.ShowError($"Lỗi cập nhật: {ex.Message}");
         }
     }
 
@@ -344,7 +363,7 @@
         try
         {
             var msg = await authService.ChangePassword(req);
-            await JSRuntime.InvokeVoidAsync("alert", msg);
+            ToastService.ShowSuccess(msg);
 
             CloseChangePasswordModal();
         }
