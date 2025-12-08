@@ -18,6 +18,10 @@ public class UserDto
     [RegularExpression("Admin|Staff|Customer", ErrorMessage = "Vai trò chỉ được chọn: Admin , Staff ,  Customer.")]
     public string Role { get; set; } = "Staff";
 
+    public string? Phone { get; set; }
+    public string? Email { get; set; }
+    public string? Address { get; set; }
+
     public DateTime? CreatedAt { get; set; }
 }
 

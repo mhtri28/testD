@@ -22,7 +22,7 @@
                         <td class="p-4 font-medium">@user.UserName</td>
                         <td class="p-4">@user.FullName</td>
                         <td class="p-4">
-                            <span class="@GetRoleClass(user.Role)">@user.Role</span>
+                            <span style="@GetRoleStyle(user.Role)">@user.Role</span>
                         </td>
                         <td class="p-4 text-muted-foreground">
                             @(user.CreatedAt.HasValue ? user.CreatedAt.Value.ToString("dd/MM/yyyy") : "-")
@@ -52,18 +52,19 @@
     [Parameter] public EventCallback<UserDto> OnEdit { get; set; }
     [Parameter] public EventCallback<UserDto> OnDelete { get; set; }
 
-    private string GetRoleClass(string? role)
+    private string GetRoleStyle(string? role)
+{
+    var baseStyle = "font-size: 0.85rem; font-weight: 700;";
+
+    var colorStyle = role?.Trim().ToLower() switch
     {
-        return role?.Trim() switch
-        {
-            "Admin" => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
+        "admin" => "color: #dc2626;",     
+        "staff" => "color: #2563eb;",     
+        "customer" => "color: #16a34a;",  
+        _ => "color: #4b5563;"           
+    };
 
-            "Staff" => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
-
-            "Customer" => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-
-            _ => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
-        };
-    }
+    return baseStyle + " " + colorStyle;
+}
 
 }

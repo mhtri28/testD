@@ -51,7 +51,7 @@
 <CustomerCheckoutDialog 
     @bind-IsOpen="isCheckoutOpen"
     GrandTotal="OrderState.Totals.GrandTotal"
-    CustomerInfo="currentCustomer"
+    UserInfo="currentUser"
     OnConfirm="HandleCheckoutConfirm"/>
 
 <!-- Processing Dialog -->
@@ -71,18 +71,17 @@
 
     private string lastOrderId = "";
     private string lastPaymentMethod = "";
-    private CustomerDto? currentCustomer;
+    private UserDto? currentUser;
 
     protected override async Task OnInitializedAsync() {
         OrderState.OnChange += StateHasChanged;
         
-        // Lấy thông tin khách hàng đã đăng nhập
-        // try {
-        //     var response = await CustomerService.GetCustomerProfile();
-        //     currentCustomer = response.Data;
-        // } catch {
-        //     Bỏ qua lỗi nếu không lấy được profile
-        // }
+        // Lấy thông tin người dùng để auto-fill form
+        try {
+            currentUser = await AuthService.GetProfile();
+        } catch {
+            // Bỏ qua lỗi nếu không lấy được profile
+        }
     }
 
     public void Dispose() {

@@ -8,6 +8,7 @@
 @inject IUserService UserService
 @inject AuthenticationStateProvider AuthStateProvider
 @inject IJSRuntime JS
+@inject IToastService ToastService
 
 <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:to-gray-950 p-6">
     <div class="max-w-2xl mx-auto space-y-8">
@@ -151,9 +152,9 @@
             };
 
             await UserService.UpdateUser(userToUpdate);
-            await JS.InvokeVoidAsync("alert", "Cập nhật thông tin thành công!");
+            ToastService.ShowSuccess("Cập nhật thông tin thành công!");
         } catch (Exception ex) {
-            await JS.InvokeVoidAsync("alert", $"Lỗi: {ex.Message}");
+            ToastService.ShowError($"Lỗi: {ex.Message}");
         } finally {
             isProfileSaving = false;
         }
@@ -163,10 +164,10 @@
         isPasswordSaving = true;
         try {
             await AuthService.ChangePassword(passwordModel);
-            await JS.InvokeVoidAsync("alert", "Đổi mật khẩu thành công!");
+            ToastService.ShowSuccess("Đổi mật khẩu thành công!");
             passwordModel = new ChangePasswordRequest();
         } catch (Exception ex) {
-            await JS.InvokeVoidAsync("alert", $"Lỗi: {ex.Message}");
+            ToastService.ShowError($"Lỗi: {ex.Message}");
         } finally {
             isPasswordSaving = false;
         }
