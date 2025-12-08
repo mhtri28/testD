@@ -19,13 +19,18 @@
     </div>
 
 
-    <div class="p-4 flex flex-col gap-1 flex-1">
+    <div class="p-4 flex flex-col gap-2 flex-1">
         <h3 class="text-base font-semibold line-clamp-2 text-gray-800 h-12" title="@Product.ProductName">
             @Product.ProductName
         </h3>
-        <p class="text-lg font-bold text-primary">
-            @Product.Price.ToString("N0") ₫
-        </p>
+        <div class="flex items-center justify-between">
+            <p class="text-lg font-bold text-primary">
+                @Product.Price.ToString("N0") ₫
+            </p>
+            <div class="text-sm text-gray-600 bg-gray-50 px-3 py-1 rounded-lg">
+                Kho: <span class="font-semibold text-gray-900">@Product.Quantity</span>
+            </div>
+        </div>
 
 
         @if (!IsOutOfStock && Stock <= 10) {
@@ -48,7 +53,7 @@
     [Parameter] public EventCallback<ProductDto> OnAddToCart { get; set; }
 
 
-    private int Stock => 100;
+    private int Stock => Product.Quantity;
     private bool IsOutOfStock => Stock == 0;
 
     private async Task HandleAddToCart() {
