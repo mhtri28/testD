@@ -2,11 +2,14 @@
 
 namespace Dotnet20Blazor.Models;
 
-public class UpdateProfileRequest {
-  [Required(ErrorMessage = "Họ tên không được bỏ trống.")]
-  [MinLength(8, ErrorMessage = "Họ tên phải có ít nhất 8 ký tự.")]
-  public string FullName { get; set; } = string.Empty;
+public class UpdateProfileRequest
+{
+    public string FullName { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Address { get; set; } = string.Empty;
 }
+
 
 public class ChangePasswordRequest {
   [Required(ErrorMessage = "Vui lòng nhập mật khẩu cũ.")]

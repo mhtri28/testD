@@ -6,6 +6,7 @@ namespace Dotnet20Blazor.Services;
 public interface ICustomerService {
   Task<ApiResponse<List<CustomerDto>>> GetAllCustomers(int page, int pageSize, string searchTerm = "");
   Task<string> CreateCustomer(CustomerDto customer);
+  Task<ApiResponse<string>> UpdateProfile(UpdateProfileRequest request);
   Task<ApiResponse<CustomerDto>> CreateCustomerWithResponse(CustomerDto customer);
   Task<string> UpdateCustomer(CustomerDto customer);
   Task<string> DeleteCustomer(string id);
@@ -69,4 +70,27 @@ public class CustomerService : ICustomerService {
 
     return "Lỗi xóa";
   }
+
+  public async Task<ApiResponse<string>> UpdateProfile(UpdateProfileRequest request)
+    {
+        var response = await _http.PutAsJsonAsync("customer/update-profile", request);
+
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<ApiResponse<string>>();
+            return result ?? new ApiResponse<string>
+            {
+                Status = 200,
+                Message = "Cập nhật thành công"
+            };
+        }
+
+        var error = await response.Content.ReadFromJsonAsync<ApiResponse<string>>();
+
+        return error ?? new ApiResponse<string>
+        {
+            Status = 400,
+            Message = "Lỗi khi cập nhật hồ sơ"
+        };
+    }
 }

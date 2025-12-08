@@ -1,6 +1,13 @@
+@using Dotnet20Blazor.Models
+@using Dotnet20Blazor.Services
+@using System.Text.RegularExpressions
 @inherits LayoutComponentBase
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
+
+@inject IAuthService authService
+@inject ICustomerService customerService
+
 
 <div class="min-h-screen flex flex-col bg-gray-50" @onclick="CloseDropdownOnOutsideClick">
     <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
@@ -10,40 +17,41 @@
                     <img src="logo-horizontal.png" alt="Tạp hóa bà 7" class="h-12 w-auto" />
                 </div>
             </div>
-            
+
             <nav class="flex gap-2">
-                <a href="/customer/order" 
-                   class="@GetNavClass("/customer/order") flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all">
+                <a href="/customer/order"
+                    class="@GetNavClass("/customer/order") flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all">
                     <span>📦</span>
                     <span>Đặt hàng</span>
                 </a>
-                <a href="/customer/history-orders" 
-                   class="@GetNavClass("/customer/history-orders") flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all">
+                <a href="/customer/history-orders"
+                    class="@GetNavClass("/customer/history-orders") flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all">
                     <span>📋</span>
                     <span>Lịch sử đơn hàng</span>
                 </a>
             </nav>
 
             <div class="relative" @onclick:stopPropagation>
-                <div @onclick="ToggleDropdown" 
-                     class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 flex items-center justify-center cursor-pointer hover:scale-105 transition-transform">
+                <div @onclick="ToggleDropdown"
+                    class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 flex items-center justify-center cursor-pointer hover:scale-105 transition-transform">
                     <span class="text-white font-semibold">@GetUserInitials()</span>
                 </div>
 
                 @if (isDropdownOpen)
                 {
-                    <div class="absolute right-0 mt-2 bg-white rounded-lg shadow-lg min-w-[220px] overflow-hidden animate-fade-in">
-                        <div @onclick="OpenAccountModal" 
-                             class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors">
+                    <div
+                        class="absolute right-0 mt-2 bg-white rounded-lg shadow-lg min-w-[220px] overflow-hidden animate-fade-in">
+                        <div @onclick="OpenAccountModal"
+                            class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors">
                             <span>Thông tin cá nhân</span>
                         </div>
-                        <div @onclick="OpenChangePasswordModal" 
-                             class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors">
+                        <div @onclick="OpenChangePasswordModal"
+                            class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors">
                             <span>Đổi mật khẩu</span>
                         </div>
                         <div class="h-px bg-gray-200"></div>
-                        <div @onclick="HandleLogout" 
-                             class="flex items-center gap-3 px-4 py-3 hover:bg-red-50 hover:text-red-600 cursor-pointer transition-colors">
+                        <div @onclick="HandleLogout"
+                            class="flex items-center gap-3 px-4 py-3 hover:bg-red-50 hover:text-red-600 cursor-pointer transition-colors">
                             <span>Đăng xuất</span>
                         </div>
                     </div>
@@ -59,13 +67,12 @@
     @if (isModalOpen)
     {
         <div @onclick="CloseModal"
-             class="fixed inset-0 bg-black/40 bg-opacity-50 flex items-center justify-center z-[2000] animate-fade-in">
+            class="fixed inset-0 bg-black/40 bg-opacity-50 flex items-center justify-center z-[2000] animate-fade-in">
             <div @onclick:stopPropagation
-                 class="bg-white rounded-xl w-full max-w-md mx-4 max-h-[90vh] overflow-auto animate-slide-up">
+                class="bg-white rounded-xl w-full max-w-md mx-4 max-h-[90vh] overflow-auto animate-slide-up">
                 <div class="flex justify-between items-center px-6 py-5 border-b border-gray-200">
                     <h3 class="text-xl font-semibold">Thông tin cá nhân</h3>
-                    <button @onclick="CloseModal"
-                            class="text-2xl text-gray-500 hover:text-gray-700 leading-none">
+                    <button @onclick="CloseModal" class="text-2xl text-gray-500 hover:text-gray-700 leading-none">
                         ×
                     </button>
                 </div>
@@ -97,7 +104,8 @@
                         <Label>Số điện thoại</Label>
                         <div class="relative flex items-center">
                             <Icon Class="absolute left-3 h-4 w-4 text-muted-foreground">
-                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                             </Icon>
                             <Input @bind-Value="userPhone" Type="tel" Class="pl-10" placeholder="0123456789" />
                         </div>
@@ -119,7 +127,8 @@
                     <Button Variant="ButtonVariant.Outline" OnClick="CloseModal">
                         Hủy
                     </Button>
-                    <Button Class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700" OnClick="SaveChanges">
+                    <Button Class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
+                        OnClick="SaveChanges">
                         Lưu thay đổi
                     </Button>
                 </div>
@@ -130,13 +139,13 @@
     @if (isChangePasswordModalOpen)
     {
         <div @onclick="CloseChangePasswordModal"
-             class="fixed inset-0 bg-black/40 bg-opacity-50 flex items-center justify-center z-[2000] animate-fade-in">
+            class="fixed inset-0 bg-black/40 bg-opacity-50 flex items-center justify-center z-[2000] animate-fade-in">
             <div @onclick:stopPropagation
-                 class="bg-white rounded-xl w-full max-w-md mx-4 max-h-[90vh] overflow-auto animate-slide-up">
+                class="bg-white rounded-xl w-full max-w-md mx-4 max-h-[90vh] overflow-auto animate-slide-up">
                 <div class="flex justify-between items-center px-6 py-5 border-b border-gray-200">
                     <h3 class="text-xl font-semibold">Đổi mật khẩu</h3>
                     <button @onclick="CloseChangePasswordModal"
-                            class="text-2xl text-gray-500 hover:text-gray-700 leading-none">
+                        class="text-2xl text-gray-500 hover:text-gray-700 leading-none">
                         ×
                     </button>
                 </div>
@@ -187,7 +196,8 @@
                     <Button Variant="ButtonVariant.Outline" OnClick="CloseChangePasswordModal">
                         Hủy
                     </Button>
-                    <Button Class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700" OnClick="SavePasswordChanges">
+                    <Button Class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
+                        OnClick="SavePasswordChanges">
                         Đổi mật khẩu
                     </Button>
                 </div>
@@ -199,11 +209,11 @@
 @code {
     private bool isDropdownOpen = false;
     private bool isModalOpen = false;
-    private string userName = "User Name";
+    private string userName = "";
     private string userEmail = "";
     private string userPhone = "";
     private string userAddress = "";
-    
+
     private bool isChangePasswordModalOpen = false;
     private string currentPassword = "";
     private string newPassword = "";
@@ -212,9 +222,9 @@
 
     private string GetNavClass(string route)
     {
-        return Navigation.Uri.Contains(route) 
-            ? "bg-blue-100 text-blue-700" 
-            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900";
+        return Navigation.Uri.Contains(route)
+        ? "bg-blue-100 text-blue-700"
+        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900";
     }
 
     private string GetUserInitials()
@@ -254,12 +264,30 @@
         Navigation.NavigateTo("/", forceLoad: true);
     }
 
-    private void SaveChanges()
+
+    private async Task SaveChanges()
     {
-        CloseModal();
+        var req = new UpdateProfileRequest
+        {
+            FullName = userName,
+            Email = userEmail,
+            Phone = userPhone,
+            Address = userAddress
+        };
+
+        try
+        {
+            var result = await customerService.UpdateProfile(req);
+            await JSRuntime.InvokeVoidAsync("alert", "Cập nhật thông tin thành công!");
+            CloseModal();
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Lỗi cập nhật: {ex.Message}");
+        }
     }
-    
-    
+
+
     private void OpenChangePasswordModal()
     {
         isDropdownOpen = false;
@@ -275,30 +303,55 @@
         isChangePasswordModalOpen = false;
     }
 
-    private void SavePasswordChanges()
+    private async void SavePasswordChanges()
     {
         passwordError = "";
 
-        if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword) || string.IsNullOrEmpty(confirmPassword))
+        if (string.IsNullOrWhiteSpace(currentPassword) ||
+        string.IsNullOrWhiteSpace(newPassword) ||
+        string.IsNullOrWhiteSpace(confirmPassword))
         {
-            passwordError = "Vui lòng điền đầy đủ thông tin";
+            passwordError = "Vui lòng điền đầy đủ thông tin.";
             return;
         }
 
         if (newPassword != confirmPassword)
         {
-            passwordError = "Mật khẩu mới không khớp";
+            passwordError = "Mật khẩu xác nhận không khớp.";
             return;
         }
 
-        if (newPassword.Length < 6)
+        if (newPassword.Length < 8 || newPassword.Length > 32)
         {
-            passwordError = "Mật khẩu mới phải có ít nhất 6 ký tự";
+            passwordError = "Mật khẩu mới phải từ 8 đến 32 ký tự.";
             return;
         }
 
-        // TODO: Call API to change password
-        CloseChangePasswordModal();
+        var strongPasswordRegex = new Regex(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$");
+        if (!strongPasswordRegex.IsMatch(newPassword))
+        {
+            passwordError = "Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt.";
+            return;
+        }
+
+        var req = new ChangePasswordRequest
+        {
+            OldPassword = currentPassword,
+            NewPassword = newPassword,
+            ConfirmPassword = confirmPassword
+        };
+
+        try
+        {
+            var msg = await authService.ChangePassword(req);
+            await JSRuntime.InvokeVoidAsync("alert", msg);
+
+            CloseChangePasswordModal();
+        }
+        catch (Exception ex)
+        {
+            passwordError = ex.Message;
+        }
     }
 
     private void CloseDropdownOnOutsideClick()
