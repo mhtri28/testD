@@ -77,12 +77,12 @@
         OrderState.OnChange += StateHasChanged;
         
         // Lấy thông tin khách hàng đã đăng nhập
-        try {
-            var response = await CustomerService.GetCustomerProfile();
-            currentCustomer = response.Data;
-        } catch {
-            // Bỏ qua lỗi nếu không lấy được profile
-        }
+        // try {
+        //     var response = await CustomerService.GetCustomerProfile();
+        //     currentCustomer = response.Data;
+        // } catch {
+        //     Bỏ qua lỗi nếu không lấy được profile
+        // }
     }
 
     public void Dispose() {

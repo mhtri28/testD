@@ -82,7 +82,7 @@
     private async Task LoadCategories() {
         var res = await CategoryService.GetCategories(1, 100);
         categories = res.Data ?? new List<CategoryDto>();
-    }
+    }                                                              
 
     private async Task LoadProducts() {
         isLoading = true;
